@@ -2,8 +2,9 @@
 # - Push to main / pull request: tests, translations and APK in "Artifacts".
 # - Push to the beta branch: "Wavestr Beta", a separate app (io.github.oluengo.wavestr.beta) with its own data,
 #   version X.Y.Z-beta.N. Published as the "Wavestr Beta" pre-release (tag wavestr-beta, rebuilt on every push).
-# - Tag v* (e.g. v0.1.0, matching wavestrVersion in app/build.gradle.kts): Release with the signed APK.
-#   Obtainium and Zapstore pick it up from there.
+# - Tag v* (e.g. v0.1.0, matching wavestrVersion in app/build.gradle.kts), or the "Publicar" workflow
+#   (publish.yml, which calls this one with release: true): Release with the signed APK and the desktop
+#   installers, notes from CHANGELOG.md. Obtainium and Zapstore pick it up from there.
 # Signing: secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 # (same names as in Usus). Without them a debug APK is built and nothing is published.
 name: Build
@@ -17,6 +18,12 @@ on:
     inputs:
       release:
         description: "Publish release (creates the vX.Y.Z tag and the Release with APK and installers; main only)"
+        type: boolean
+        default: false
+  # Called by "Publicar" (publish.yml) with release: true.
+  workflow_call:
+    inputs:
+      release:
         type: boolean
         default: false
 
@@ -251,7 +258,7 @@ jobs:
 
   # Publishes (beta or release) only if everything went well: tests, build, emulator startup and installers.
   publish:
-    # Beta: APK + desktop (Linux and Windows) if their builds succeeded. Stable: only the APK for now.
+    # Beta and stable: APK + desktop (Linux and Windows) if their builds succeeded.
     needs: [build, android-smoke, desktop]
     if: >-
       always() && needs.build.result == 'success' && needs.android-smoke.result == 'success' &&
@@ -265,7 +272,6 @@ jobs:
           merge-multiple: true
           path: dist
       - uses: actions/download-artifact@v7
-        if: needs.build.outputs.tag == 'wavestr-beta'
         continue-on-error: true
         with:
           pattern: "desktop-*"
@@ -278,9 +284,8 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           ls -la dist
-          files=$(ls dist/*.apk)
+          files="$(ls dist/*.apk) $(ls dist/*.deb dist/*.tar.gz dist/*.msi 2>/dev/null | tr '\n' ' ')"
           if [ "$TAG" = "wavestr-beta" ]; then
-            files="$files $(ls dist/*.deb dist/*.tar.gz dist/*.msi 2>/dev/null | tr '\n' ' ')"
             # Beta: a single "Wavestr Beta" pre-release rebuilt on every push; it doesn't count as the latest version.
             gh release delete wavestr-beta --cleanup-tag --yes || true
             printf '%s\n\n%s\n' "**Test version** $VERSION · $(git log -1 --format=%s)" \
@@ -291,6 +296,9 @@ jobs:
             gh release create wavestr-beta $files --prerelease --target "$GITHUB_SHA" --title "Wavestr Beta $VERSION" --notes-file notas.md
           else
             awk -v v="$VERSION" '$0 ~ "^## \\[?" v "(\\]|[ ]|$)" {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notas.md
+            if ls dist/*.deb dist/*.msi > /dev/null 2>&1; then
+              printf '\n%s\n' "**Desktop:** Linux \`.deb\` or \`.tar.gz\` and Windows \`.msi\`. Needs VLC installed." >> notas.md
+            fi
             printf '\n---\nCertificate fingerprint: `%s`\n' "$(sed 's/.*: //' dist/firma-sha256.txt)" >> notas.md
             if gh release view "$TAG" > /dev/null 2>&1; then
               gh release upload "$TAG" $files --clobber

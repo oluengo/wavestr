@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.15.0]
 
 - **Share a stream:** the text reads "discovering a new #stream on #nostr via #wavestr" (in the app's language, same hashtags), with a link to the stream's new Wavestr page and, after two line breaks, the streamer: on Nostr just the mention (nostr:npub…, the client shows the name); in Share › Text, the name and an njump link. Also in Share › Text on desktop and web.
 - **New stream page** (oluengo.github.io/wavestr/live/, in English): shows the stream and links to open it in Wavestr (Android), watch it on the web app, open it in a Nostr app or view the Nostr event. On Android, /wavestr/live/ links open the app and play the stream.

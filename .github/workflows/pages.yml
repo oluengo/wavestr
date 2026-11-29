@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths: ["site/**", "web/**", "app/src/main/res/values*/strings.xml", ".github/workflows/pages.yml"]
   workflow_dispatch:
+  # Called by "Publicar" (publish.yml) after the release.
+  workflow_call:
 
 permissions:
   contents: read

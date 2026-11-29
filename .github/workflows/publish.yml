@@ -1,0 +1,28 @@
+# "Publicar": one click publishes everything (Actions → Publicar → Run workflow, branch main).
+# 1. Build (android.yml with release: true): tests, signed APK, emulator test, Linux and Windows installers,
+#    tag vX.Y.Z (from wavestrVersion) and the GitHub Release with the APK, the installers and the notes
+#    from the "## [X.Y.Z]" section of CHANGELOG.md. Obtainium and Zapstore read it from there.
+# 2. Pages (pages.yml): landing, share links (s/), stream pages (live/) and the web app (app/).
+# Zapstore is updated by hand afterwards with `zsp publish` (see zapstore.yaml).
+name: Publicar
+
+on:
+  workflow_dispatch:
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/android.yml
+    with:
+      release: true
+    secrets: inherit
+
+  pages:
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
