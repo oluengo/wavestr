@@ -163,6 +163,20 @@ footer .links a:hover { color: var(--accent); }
 .avail a { display: inline-flex; align-items: center; gap: .4rem; color: inherit; text-decoration: none; font-weight: 600; opacity: .9; }
 .avail a:hover { opacity: 1; text-decoration: underline; }
 .avail img, .avail svg { width: 1.15rem; height: 1.15rem; border-radius: .28rem; flex: none; }
+.rel { margin-top: 1.2rem; display: grid; gap: 1rem; }
+.rel-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; }
+.rel-k { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.rel-v { font-size: 1.15rem; font-weight: 700; }
+.rel-v a { color: inherit; }
+.rel-v span { font-weight: 400; font-size: .95rem; color: var(--muted); }
+.rel-dl { margin: 0; display: grid; gap: .7rem; }
+.rel-dl dt { font-size: .82rem; color: var(--muted); margin-bottom: .15rem; }
+.rel-dl dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.rel-dl code { font-size: .78rem; line-height: 1.55; overflow-wrap: anywhere; }
+.rel-copy { font: inherit; font-size: .78rem; background: none; border: 1px solid var(--line); color: inherit; border-radius: 999px; padding: .15rem .7rem; cursor: pointer; }
+.rel-note { margin: 0; font-size: .88rem; color: var(--muted); }
+.rel-files { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rel-files .size { opacity: .7; font-weight: 400; margin-left: .3rem; }
 </style>
 </head>
 <body>
@@ -230,7 +244,6 @@ footer .links a:hover { color: var(--accent); }
 					<div class="actions">
 						<a class="btn grad" href="https://zapstore.dev/apps/io.github.oluengo.wavestr"><img class="logo" src="img/zapstore.png" alt="">Zapstore</a>
 						<a class="btn line" href="https://github.com/ImranR98/Obtainium"><img class="logo" src="img/obtainium.png" alt="">Obtainium</a>
-						<a class="btn line" href="https://github.com/oluengo/wavestr/releases/latest"><svg class="dlb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i="apk"></span></a>
 					</div>
 				</div>
 				<div class="card">
@@ -239,10 +252,28 @@ footer .links a:hover { color: var(--accent); }
 					<div class="actions"><a class="btn line" href="app/"><svg class="glb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span data-i="openWeb"></span></a></div>
 				</div>
 			</div>
-			<div class="fp">
-				<span data-i="fpText"></span>
-				<code id="fp">06:23:37:6B:0C:75:09:50:D7:E5:F1:4E:ED:06:C3:B3:C4:86:8B:B2:64:8B:8F:34:34:76:E2:DE:90:70:0F:89</code>
-				<button data-copy-el="fp" data-i="copy"></button>
+			<div class="card rel" data-repo="oluengo/wavestr">
+				<div class="rel-top">
+					<div><div class="rel-k">Latest release</div><div class="rel-v"><a id="relTag" href="https://github.com/oluengo/wavestr/releases/latest">See it on GitHub</a> <span id="relDate"></span></div></div>
+					<a class="btn line" id="relApk" href="https://github.com/oluengo/wavestr/releases/latest"><svg class="dlb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="relApkLabel">Download APK</span></a>
+				</div>
+				<dl class="rel-dl">
+					<div><dt>Requires</dt><dd>Android 8.0 or later</dd></div>
+					<div><dt>APK SHA-256</dt><dd><code id="relSha">Shown on the release page</code><button class="rel-copy" data-copy="relSha">Copy</button></dd></div>
+					<div><dt>Signing certificate SHA-256</dt><dd><code id="relCert">06:23:37:6B:0C:75:09:50:D7:E5:F1:4E:ED:06:C3:B3:C4:86:8B:B2:64:8B:8F:34:34:76:E2:DE:90:70:0F:89</code><button class="rel-copy" data-copy="relCert">Copy</button></dd></div>
+				</dl>
+				<p class="rel-note">Check the APK with these values, or let <a href="https://github.com/soupslurpr/AppVerifier">AppVerifier</a> compare the certificate for you. Android, and so Obtainium and Zapstore, only installs updates signed with this same certificate. The certificate fingerprint is also in Settings → About.</p>
+			</div>
+			<div class="card rel">
+				<div class="rel-top">
+					<div><div class="rel-k">Desktop · beta</div><div class="rel-v">Linux and Windows <span data-rel-ver></span></div></div>
+				</div>
+				<div class="rel-files">
+					<a class="btn line" data-asset="linux-amd64\.deb$" href="https://github.com/oluengo/wavestr/releases/latest"><svg class="dlb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Linux .deb<span class="size"></span></a>
+					<a class="btn line" data-asset="linux-x64\.tar\.gz$" href="https://github.com/oluengo/wavestr/releases/latest"><svg class="dlb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Linux .tar.gz<span class="size"></span></a>
+					<a class="btn line" data-asset="windows-x64\.msi$" href="https://github.com/oluengo/wavestr/releases/latest"><svg class="dlb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Windows .msi<span class="size"></span></a>
+				</div>
+				<p class="rel-note">Needs <a href="https://www.videolan.org/vlc/">VLC</a> installed. Same favourites and Nostr account as on the phone. The SHA-256 of each file is on the release page.</p>
 			</div>
 			<details class="auto card">
 				<summary data-i="autoTitle"></summary>
@@ -299,23 +330,22 @@ const I = {
 		intro: "One app to listen to stations from all over the world and to watch or listen to live streams from the people you follow on Nostr. With zaps, favourites in folders and Android Auto.",
 		android: "Get it on Android", apk: "Download APK", openWeb: "Open in the browser",
 		meta: ["Free and open source", "No ads", "No Nostr account needed", "English · Spanish · Catalan"],
-		phones: [["live", "Live streams"], ["player", "Player"], ["radio", "Radio"]],
+		phones: [["live", "Nostr streams live now, across Nostr"], ["radio", "Radio directory with popular stations"], ["fav", "Favourites in folders, with streamers who are live"]],
 		featTitle: "All your live audio in one place",
 		featLead: "What's live on Nostr and what radio stations broadcast, with the same favourites and the same player.",
 		features: [
-			["live", "Nostr streams", ["Live streams (NIP-53) from people you follow, or from all of Nostr.", "Audio-only or video without cutting the stream; switches to audio when the screen turns off.", "Stream chat, reactions and zaps in the player; upcoming streams with reminders."]],
+			["live", "Nostr streams", ["Live streams (NIP-53) from people you follow, or from all of Nostr.", "Audio-only or video without cutting the stream; switches to audio when the screen turns off.", "Stream chat, reactions and zaps in the player; upcoming streams with reminders.", "Share a stream: its link opens a page of its own (oluengo.github.io/wavestr/live/…) to play it in Wavestr, watch it on the web or see the Nostr event."]],
 			["radio", "Online radio", ["The free Radio Browser directory: popular, near you, by style and search.", "Import PLS and M3U playlists by link, text or file.", "Selectable quality, now playing and cover art."]],
 			["fav", "Favourites your way", ["Folders and subfolders for stations and streamers.", "Share them by link, M3U or text, or post them on Nostr; import or export them.", "Optional: stored on Nostr, encrypted (NIP-78 + NIP-44)."]],
 			["car", "In the car and at home", ["Android Auto with voice search and previous/next.", "Home screen widgets and controls in the notification.", "Sleep timer and buffer against dropouts."]],
 			["zap", "Zaps", ["Support streamers with zaps via NWC.", "A monthly limit so there are no surprises.", "Sign in with Amber (NIP-55), a bunker (NIP-46) or read-only with your npub."]],
 			["dice", "And more", ["Surprise button: radio, stream or both.", "Light, dark or automatic theme and an accent colour of your choice.", "Side navigation on tablets and wide screens."]]
 		],
-		shotsTitle: "Take a look", shotsLead: "Screenshots of the interactive mockup, with sample data.",
-		shots: [["live", "Streams"], ["player", "Player"], ["radio", "Radio"], ["fav", "Favourites"]],
+		shotsTitle: "Take a look", shotsLead: "Screenshots of the web app, with sample data.",
+		shots: [["live", "Streams live on Nostr"], ["radio", "Radio directory"], ["fav", "Favourites in folders"], ["upcoming", "Coming up, with reminders"]],
 		installTitle: "Install", installLead: "On Android, from Zapstore or GitHub, outside Google Play. On any other device, it runs in the browser.", webTitle: "Web and PWA", webSteps: ["Open Wavestr in your browser: nothing to install.", "If you like, install it as an app from the browser (Chrome or Edge: install icon; Safari: Share → “Add to Home Screen”).", "Sign in with a NIP-07 extension, a bunker or your npub; zaps with NWC, WebLN or QR."],
 		androidTitle: "Android",
-		androidSteps: ["<img class='opt-logo' src='img/zapstore.png' alt=''><b>Zapstore</b>: install Wavestr from the Nostr app store. Updates arrive there.", "<img class='opt-logo' src='img/obtainium.png' alt=''><b>Obtainium</b>: add <code>github.com/oluengo/wavestr</code> to get updates from GitHub.", "<svg class='opt-logo dl' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 4v11M7 10l5 5 5-5M5 20h14'/></svg><b>APK</b>: download it from the latest release and open it. Allow installing from that source if Android asks."],
-		fpText: "Check that the certificate fingerprint matches (also in Settings → About):",
+		androidSteps: ["<img class='opt-logo' src='img/zapstore.png' alt=''><b>Zapstore</b>: install Wavestr from the Nostr app store. Updates arrive there.", "<img class='opt-logo' src='img/obtainium.png' alt=''><b>Obtainium</b>: add <code>github.com/oluengo/wavestr</code> to get updates from GitHub.", "<svg class='opt-logo dl' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 4v11M7 10l5 5 5-5M5 20h14'/></svg><b>APK</b>: download it below and open it. Allow installing from that source if Android asks."],
 		copy: "Copy fingerprint",
 		autoTitle: "Enable Android Auto (once)",
 		autoLead: "Because it doesn't come from Google Play, Android Auto hides it until you allow it.",
@@ -346,7 +376,7 @@ const ICONS = {
 };
 const root = document.documentElement;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const SHOT = { live: "live-%-dark", player: "player-%-dark", radio: "radio-%", fav: "fav-%-dark" };
+const SHOT = { live: "live-%", radio: "radio-%", fav: "fav-%", upcoming: "upcoming-%" };
 const shot = (k, lang) => "img/" + SHOT[k].replace("%", lang) + ".webp";
 let L;
 function render(lang) {
@@ -354,11 +384,11 @@ function render(lang) {
 	document.querySelectorAll("[data-i]").forEach(el => { el.textContent = t[el.dataset.i]; });
 	document.querySelectorAll("[data-i-aria]").forEach(el => { el.setAttribute("aria-label", t[el.dataset.iAria]); el.title = t[el.dataset.iAria]; });
 	document.querySelectorAll("[data-list]").forEach(el => { el.innerHTML = t[el.dataset.list].map(x => "<li>" + (el.dataset.list.endsWith("Steps") ? x : esc(x)) + "</li>").join(""); });
-	document.getElementById("phones").innerHTML = t.phones.map(([k, a]) => `<img src="${shot(k, lang)}" width="540" height="1169" alt="${esc(a)}">`).join("");
+	document.getElementById("phones").innerHTML = t.phones.map(([k, a]) => `<img src="${shot(k, lang)}" width="540" height="1170" alt="${esc(a)}">`).join("");
 	document.getElementById("features-list").innerHTML = t.features.map(([ic, h, items]) =>
 		`<div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[ic]}</svg></div><h3>${esc(h)}</h3><ul>${items.map(x => "<li>" + esc(x) + "</li>").join("")}</ul></div>`).join("");
 	document.getElementById("gallery").innerHTML = t.shots.map(([k, c]) =>
-		`<figure><img src="${shot(k, lang)}" width="540" height="1169" loading="lazy" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
+		`<figure><img src="${shot(k, lang)}" width="540" height="1170" loading="lazy" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
 	document.getElementById("privacy-list").innerHTML = t.privacy.map(([b, s]) => `<li><b>${esc(b)}</b><span>${esc(s)}</span></li>`).join("");
 	document.getElementById("faq-list").innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
 }
@@ -383,6 +413,38 @@ document.querySelectorAll("[data-copy-el]").forEach(b => b.addEventListener("cli
 	setTimeout(() => { b.textContent = I[L].copy; }, 1800);
 }));
 render("en");
+</script>
+<script>
+(() => {
+	const box = document.querySelector("[data-repo]"); if (!box) return;
+	const $ = id => document.getElementById(id);
+	const mb = n => (n / 1048576).toFixed(1) + " MB";
+	document.querySelectorAll(".rel-copy").forEach(b => b.addEventListener("click", () => {
+		const t = $(b.dataset.copy).textContent.trim();
+		navigator.clipboard.writeText(t).then(() => { const o = b.textContent; b.textContent = "Copied"; setTimeout(() => b.textContent = o, 1500); }).catch(() => {});
+	}));
+	fetch("https://api.github.com/repos/" + box.dataset.repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+		.then(r => r.ok ? r.json() : Promise.reject(r.status))
+		.then(rel => {
+			const pick = re => (rel.assets || []).find(a => re.test(a.name));
+			if ($("relTag")) { $("relTag").textContent = rel.tag_name; $("relTag").href = rel.html_url; }
+			if ($("relDate") && rel.published_at) $("relDate").textContent = "· " + new Date(rel.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+			const apk = pick(/\.apk$/i);
+			if (apk && $("relApk")) {
+				$("relApk").href = apk.browser_download_url;
+				$("relApkLabel").textContent = "Download APK (" + mb(apk.size) + ")";
+				if (apk.digest && $("relSha")) $("relSha").textContent = apk.digest.replace(/^sha256:/, "");
+			}
+			document.querySelectorAll("a[data-asset]").forEach(a => {
+				const f = pick(new RegExp(a.dataset.asset, "i")); if (!f) return;
+				a.href = f.browser_download_url;
+				const s = a.querySelector(".size"); if (s) s.textContent = mb(f.size);
+				const h = a.dataset.sha && $(a.dataset.sha); if (h && f.digest) h.textContent = f.digest.replace(/^sha256:/, "");
+			});
+			document.querySelectorAll("[data-rel-ver]").forEach(e => e.textContent = rel.tag_name);
+		})
+		.catch(() => {});
+})();
 </script>
 </body>
 </html>

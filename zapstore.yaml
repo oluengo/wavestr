@@ -39,7 +39,7 @@ supported_nips: ["05", "19", "25", "44", "46", "47", "52", "53", "55", "57", "65
 icon: https://raw.githubusercontent.com/oluengo/wavestr/main/docs/brand/wavestr-icon.png
 images:
   - https://raw.githubusercontent.com/oluengo/wavestr/main/screenshots/01-live.jpg
-  - https://raw.githubusercontent.com/oluengo/wavestr/main/screenshots/02-player.jpg
-  - https://raw.githubusercontent.com/oluengo/wavestr/main/screenshots/03-radio.jpg
-  - https://raw.githubusercontent.com/oluengo/wavestr/main/screenshots/04-fav.jpg
+  - https://raw.githubusercontent.com/oluengo/wavestr/main/screenshots/02-radio.jpg
+  - https://raw.githubusercontent.com/oluengo/wavestr/main/screenshots/03-fav.jpg
+  - https://raw.githubusercontent.com/oluengo/wavestr/main/screenshots/04-upcoming.jpg
 release_notes: https://raw.githubusercontent.com/oluengo/wavestr/main/CHANGELOG.md

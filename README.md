@@ -7,10 +7,10 @@
 <p align="center"><a href="https://oluengo.github.io/wavestr/">Website</a> · <a href="https://oluengo.github.io/wavestr/app/">Open the app</a> · <a href="https://github.com/oluengo/wavestr/releases/latest">Download for Android</a> · <a href="https://zapstore.dev/apps/io.github.oluengo.wavestr">Zapstore</a></p>
 
 <table><tr>
-<td width="25%"><img src="site/img/live-en-dark.webp" alt="Streams"></td>
-<td width="25%"><img src="site/img/player-en-dark.webp" alt="Player"></td>
-<td width="25%"><img src="site/img/radio-en.webp" alt="Radios"></td>
-<td width="25%"><img src="site/img/fav-en-dark.webp" alt="Favourites"></td>
+<td width="25%"><img src="site/img/live-en.webp" alt="Streams live on Nostr"></td>
+<td width="25%"><img src="site/img/radio-en.webp" alt="Radio directory"></td>
+<td width="25%"><img src="site/img/fav-en.webp" alt="Favourites in folders"></td>
+<td width="25%"><img src="site/img/upcoming-en.webp" alt="Coming up, with reminders"></td>
 </tr></table>
 
 **Wavestr** brings together radio stations from all over the world and live streams from the people you follow on Nostr, with the same favourites and the same player. For Android, in the browser (PWA) and, in beta, on desktop. Free, no ads. In Catalan, Spanish and English.
@@ -78,4 +78,4 @@ If you find Wavestr useful:
 
 [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/oluengo/wavestr/issues/new?labels=bug) · [MIT License](LICENSE)
 
-<sub>Built with AI · tested by humans. Screenshots from the interactive mockup.</sub>
+<sub>Built with AI · tested by humans. Screenshots from the web app, with sample data.</sub>
