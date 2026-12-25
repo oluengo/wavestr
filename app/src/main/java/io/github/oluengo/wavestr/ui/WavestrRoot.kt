@@ -82,6 +82,8 @@ fun WavestrRoot(c: AppContainer) {
     io.github.oluengo.wavestr.ui.favorites.AmberRequestHost(c)
     io.github.oluengo.wavestr.ui.favorites.SyncAskDialog(c)
     io.github.oluengo.wavestr.ui.common.IncomingShareHost(c)
+    // Aviso de versiones nuevas: la pregunta de la primera vez (una sola vez).
+    io.github.oluengo.wavestr.ui.settings.UpdatesAskDialog(c)
     // Recordatorio tocado: si ya está en directo, a sonar; si no, el perfil del streamer.
     val open by c.openStream.collectAsStateWithLifecycle()
     val untitled = stringResource(R.string.untitled_stream)
@@ -121,6 +123,8 @@ fun WavestrRoot(c: AppContainer) {
                 modifier = Modifier.weight(1f),
                 bottomBar = {
                     if (onTab) Column {
+                        // Versión nueva sin permiso de notificaciones: el aviso sale aquí.
+                        io.github.oluengo.wavestr.ui.settings.UpdateBanner(c)
                         if (player.nowPlaying != null && layout != Layout.EXPANDED) {
                             MiniPlayer(player, onOpen = openPlayer, onToggle = c.player::togglePlay)
                         }

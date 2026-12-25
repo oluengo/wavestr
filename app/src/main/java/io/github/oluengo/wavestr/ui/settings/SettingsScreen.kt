@@ -28,6 +28,8 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.NewReleases
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PlayCircle
@@ -68,14 +70,18 @@ import io.github.oluengo.wavestr.ui.common.SectionLabel
 import io.github.oluengo.wavestr.ui.theme.Rs
 import kotlinx.coroutines.launch
 
-/** Categorías de Ajustes: la pantalla principal es un índice; cada una se abre en su propia pantalla. */
+/**
+ * Ajustes: un índice por bloques, en el orden común a todas las apps (Usus, Wavestr, Tansu, Mimamori):
+ * 1) lo propio de Wavestr, arriba y destacado; 2) General; 3) Nostr; 4) Actualizaciones;
+ * 5) Privacidad; 6) Acerca de. Cada bloque abre su pantalla.
+ */
 private enum class Section(@StringRes val title: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    ACCOUNT(R.string.settings_account, Icons.Outlined.Person),
     PLAYBACK(R.string.settings_playback, Icons.Outlined.PlayCircle),
     WALLET(R.string.wallet_title, Icons.Outlined.Bolt),
-    APPEARANCE(R.string.settings_appearance_lang, Icons.Outlined.Palette),
-    DATA(R.string.settings_data, Icons.Outlined.FolderOpen),
-    RELAYS(R.string.settings_relays, Icons.Outlined.Hub),
+    GENERAL(R.string.set_general, Icons.Outlined.Palette),
+    NOSTR(R.string.set_nostr, Icons.Outlined.Hub),
+    UPDATES(R.string.upd_title, Icons.Outlined.NewReleases),
+    PRIVACY(R.string.set_privacy, Icons.Outlined.Shield),
     ABOUT(R.string.settings_about, Icons.Outlined.Info),
 }
 
@@ -106,29 +112,32 @@ private fun SettingsIndex(c: AppContainer, onOpenMe: () -> Unit, onOpen: (Sectio
     })
     val langLabel = when (AppLanguage.current()) { "ca" -> "Català"; "es" -> "Español"; "en" -> "English"; else -> stringResource(R.string.lang_system) }
 
+    val updatesOn by c.updates.manager.enabled.collectAsStateWithLifecycle()
     fun summary(sec: Section): String = when (sec) {
-        Section.ACCOUNT -> s.pubkey?.let { pk ->
-            (profile?.bestName ?: Nip19.shortNpub(pk)) + " · " + c.appContext.getString(accountLabel(s.loginMethod))
-        } ?: c.appContext.getString(R.string.account_none)
         Section.PLAYBACK -> c.appContext.getString(R.string.sum_buffer, bufferText(c, s.bufferMode))
         Section.WALLET -> w.connection?.let { it.label + " · " + c.appContext.getString(R.string.sum_wallet, fmt.format(w.spentThisMonth), fmt.format(w.budgetSats)) }
             ?: c.appContext.getString(R.string.wallet_none)
-        Section.APPEARANCE -> "$themeLabel · $accentLabel · $langLabel"
-        Section.DATA -> if (s.favSync == true) c.appContext.getString(R.string.fav_sync_title) else c.appContext.getString(R.string.sum_backup)
-        Section.RELAYS -> c.appContext.resources.getQuantityString(R.plurals.sum_relays, (s.appRelays ?: RelayPool.BUILTIN).size, (s.appRelays ?: RelayPool.BUILTIN).size)
-        Section.ABOUT -> c.appContext.getString(R.string.version, io.github.oluengo.wavestr.BuildConfig.VERSION_NAME)
+        Section.GENERAL -> "$langLabel · $themeLabel · $accentLabel"
+        Section.NOSTR -> (s.pubkey?.let { pk -> profile?.bestName ?: Nip19.shortNpub(pk) } ?: c.appContext.getString(R.string.account_none)) +
+            " · " + c.appContext.resources.getQuantityString(R.plurals.sum_relays, (s.appRelays ?: RelayPool.BUILTIN).size, (s.appRelays ?: RelayPool.BUILTIN).size)
+        Section.UPDATES -> c.appContext.getString(if (updatesOn) R.string.upd_sum_on else R.string.upd_sum_off)
+        Section.PRIVACY -> c.appContext.getString(R.string.priv_sum)
+        Section.ABOUT -> c.appContext.getString(R.string.version, versionLabel)
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenHeader(stringResource(R.string.tab_settings), null) { io.github.oluengo.wavestr.ui.common.MeButton(c, onOpenMe) }
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Lo propio de Wavestr va arriba y destacado (borde del color de acento).
             listOf(
-                listOf(Section.ACCOUNT, Section.WALLET),
-                listOf(Section.PLAYBACK, Section.APPEARANCE),
-                listOf(Section.DATA, Section.RELAYS),
+                listOf(Section.PLAYBACK, Section.WALLET),
+                listOf(Section.GENERAL),
+                listOf(Section.NOSTR),
+                listOf(Section.UPDATES),
+                listOf(Section.PRIVACY),
                 listOf(Section.ABOUT),
-            ).forEach { block ->
-                Group {
+            ).forEachIndexed { bi, block ->
+                Group(highlight = bi == 0) {
                     block.forEachIndexed { i, sec ->
                         if (i > 0) HorizontalDivider(color = Rs.colors.line)
                         Row(
@@ -165,7 +174,6 @@ private fun SettingsDetail(c: AppContainer, sec: Section, onOpenMe: () -> Unit, 
         }
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (sec) {
-                Section.ACCOUNT -> AccountGroup(c, s, onOpenMe)
                 Section.PLAYBACK -> Group {
                     ToggleRow(R.string.set_audio_screen_off, R.string.set_audio_screen_off_sub, s.audioOnScreenOff) { scope.launch { c.settings.setAudioOnScreenOff(it) } }
                     HorizontalDivider(color = Rs.colors.line)
@@ -174,27 +182,32 @@ private fun SettingsDetail(c: AppContainer, sec: Section, onOpenMe: () -> Unit, 
                     BufferPicker(s.bufferMode) { m -> scope.launch { c.settings.setBufferMode(m) } }
                 }
                 Section.WALLET -> WalletSection(c)
-                Section.APPEARANCE -> {
+                Section.GENERAL -> {
+                    SectionLabel(stringResource(R.string.settings_language))
+                    LanguagePicker()
+                    SectionLabel(stringResource(R.string.settings_theme))
                     Group {
-                        Text(stringResource(R.string.settings_theme), fontWeight = FontWeight.SemiBold)
                         val themes = listOf(ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark, ThemeMode.SYSTEM to R.string.theme_system)
-                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                             themes.forEachIndexed { i, (mode, label) ->
                                 SegmentedButton(selected = s.theme == mode, onClick = { scope.launch { c.settings.setTheme(mode) } }, shape = SegmentedButtonDefaults.itemShape(i, themes.size)) { Text(stringResource(label)) }
                             }
                         }
                     }
                     AccentPicker(s.accent) { a -> scope.launch { c.settings.setAccent(a) } }
-                    SectionLabel(stringResource(R.string.settings_language))
-                    LanguagePicker()
                 }
-                Section.DATA -> {
-                    SectionLabel(stringResource(R.string.fav_sync_title))
+                // Nostr: cuenta, relays y copias (favoritos en Nostr y archivo).
+                Section.NOSTR -> {
+                    SectionLabel(stringResource(R.string.settings_account))
+                    AccountGroup(c, s, onOpenMe)
+                    SectionLabel(stringResource(R.string.settings_relays))
+                    RelaysSection(c)
+                    SectionLabel(stringResource(R.string.set_copies))
                     io.github.oluengo.wavestr.ui.favorites.FavSyncSection(c)
-                    SectionLabel(stringResource(R.string.backup_title))
                     BackupSection(c)
                 }
-                Section.RELAYS -> RelaysSection(c)
+                Section.UPDATES -> UpdatesSection(c)
+                Section.PRIVACY -> PrivacySection(c)
                 Section.ABOUT -> AboutSection()
             }
         }
@@ -285,11 +298,11 @@ private fun ToggleRow(@StringRes title: Int, @StringRes sub: Int, checked: Boole
 }
 
 @Composable
-internal fun Group(content: @Composable ColumnScope.() -> Unit) {
+internal fun Group(highlight: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, Rs.colors.line),
+        border = if (highlight) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, Rs.colors.line),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(14.dp), content = content)

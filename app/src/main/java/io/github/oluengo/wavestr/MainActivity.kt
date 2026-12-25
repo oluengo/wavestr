@@ -28,6 +28,8 @@ class MainActivity : AppCompatActivity() {
                 WavestrRoot(container)
             }
         }
+        // Aviso de versiones nuevas: como mucho una vez al día, al abrir (nunca en segundo plano).
+        if (savedInstanceState == null) container.updates.onAppOpen(container.appScope)
         if (Build.VERSION.SDK_INT >= 33 && savedInstanceState == null) {
             // Necesario para ver los controles del reproductor en la notificación.
             notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)

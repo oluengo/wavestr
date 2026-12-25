@@ -88,7 +88,7 @@ fun techInfo(): String =
         "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}\n" +
         (AppLanguage.current() ?: "auto:" + Locale.getDefault().language)
 
-private fun openUrl(ctx: Context, url: String) {
+internal fun openUrl(ctx: Context, url: String) {
     runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }
 
@@ -114,6 +114,7 @@ fun AboutSection() {
             Text(stringResource(R.string.version, versionLabel), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall)
         }
         Text(stringResource(R.string.about_ai), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 2.dp))
+        LinkRow(Icons.Outlined.NewReleases, R.string.about_news, stringResource(R.string.about_news_sub), "↗") { openUrl(ctx, "$REPO_URL/blob/main/CHANGELOG.md") }
         Text(
             (if (licenseOpen) "▾ " else "▸ ") + stringResource(R.string.about_license_title),
             color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall,
@@ -143,39 +144,6 @@ fun AboutSection() {
             LinkRow(Icons.Outlined.BugReport, R.string.about_bug, stringResource(R.string.about_bug_sub), "↗") { openUrl(ctx, issueUrl(ctx, bug = true)) }
             HorizontalDivider(color = Rs.colors.line)
             LinkRow(Icons.Outlined.Lightbulb, R.string.about_idea, stringResource(R.string.about_idea_sub), "↗") { openUrl(ctx, issueUrl(ctx, bug = false)) }
-        }
-    }
-
-    // Actualizaciones, como en Usus: la app no busca versiones; dónde se publican y cómo recibirlas.
-    androidx.compose.foundation.layout.Spacer(Modifier.size(4.dp))
-    io.github.oluengo.wavestr.ui.common.SectionLabel(stringResource(R.string.upd_title))
-    Group {
-        Text(stringResource(R.string.upd_body), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
-        LinkRow(Icons.Outlined.Storefront, "Zapstore", stringResource(R.string.upd_zapstore_sub), "↗") { openUrl(ctx, ZAPSTORE_URL) }
-        HorizontalDivider(color = Rs.colors.line)
-        val copied = stringResource(R.string.copied)
-        LinkRow(Icons.Outlined.Update, "Obtainium", stringResource(R.string.upd_obtainium_sub, "github.com/oluengo/wavestr"), "↗",
-            trailing = {
-                androidx.compose.material3.IconButton(onClick = {
-                    clipboard.setText(AnnotatedString(REPO_URL)); Toast.makeText(ctx, copied, Toast.LENGTH_SHORT).show()
-                }) { Icon(Icons.Outlined.ContentCopy, stringResource(R.string.upd_copy_link), tint = Rs.colors.muted, modifier = Modifier.size(20.dp)) }
-            },
-        ) { openUrl(ctx, OBTAINIUM_URL) }
-        HorizontalDivider(color = Rs.colors.line)
-        LinkRow(Icons.Outlined.NewReleases, stringResource(R.string.upd_releases),
-            stringResource(if (BuildConfig.BETA) R.string.upd_releases_beta_sub else R.string.upd_releases_sub), "↗") {
-            openUrl(ctx, if (BuildConfig.BETA) "$REPO_URL/releases/tag/wavestr-beta" else "$REPO_URL/releases/latest")
-        }
-        var fpOpen by remember { mutableStateOf(false) }
-        Text(
-            (if (fpOpen) "▾ " else "▸ ") + stringResource(R.string.upd_check_apk),
-            color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(top = 6.dp).clickable { fpOpen = !fpOpen }.padding(vertical = 4.dp),
-        )
-        if (fpOpen) {
-            Text(stringResource(R.string.about_fingerprint), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall)
-            Text(SIGN_FP, fontFamily = FontFamily.Monospace, fontSize = 10.sp, lineHeight = 13.sp, color = Rs.colors.muted,
-                modifier = Modifier.padding(top = 4.dp).clickable { clipboard.setText(AnnotatedString(SIGN_FP)); Toast.makeText(ctx, copied, Toast.LENGTH_SHORT).show() })
         }
     }
 
@@ -210,11 +178,11 @@ fun AboutSection() {
 private fun shortAddr(a: String) = if (a.length > 24) "${a.take(12)}…${a.takeLast(8)}" else a
 
 @Composable
-private fun LinkRow(icon: ImageVector, @StringRes title: Int, sub: String, end: String, onClick: () -> Unit) =
+internal fun LinkRow(icon: ImageVector, @StringRes title: Int, sub: String, end: String, onClick: () -> Unit) =
     LinkRow(icon, stringResource(title), sub, end, onClick = onClick)
 
 @Composable
-private fun LinkRow(icon: ImageVector, title: String, sub: String, end: String, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+internal fun LinkRow(icon: ImageVector, title: String, sub: String, end: String, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
