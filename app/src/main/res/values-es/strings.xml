@@ -563,4 +563,25 @@
     <!-- Bloque propio de Ajustes, plegado -->
     <string name="own_zaps">Zaps</string>
     <string name="own_install">Instalar app</string>
+    <!-- WAV-005: actualizar dentro de la app -->
+    <string name="upd_update_to">Actualizar a %s</string>
+    <string name="upd_update">Actualizar</string>
+    <string name="upd_not_now">Ahora no</string>
+    <string name="upd_news">Novedades</string>
+    <string name="upd_size">APK: %s</string>
+    <string name="upd_step1">Descargar desde GitHub (mejor con wifi).</string>
+    <string name="upd_step2">Comprobar la firma.</string>
+    <string name="upd_step3">Permiso «Instalar apps desconocidas» (solo la primera vez: Android abre sus ajustes, lo activas y vuelves).</string>
+    <string name="upd_step4">Confirmar en Android (los datos se conservan).</string>
+    <string name="upd_same_apk">Vale aunque la instalaras desde Zapstore u Obtainium: es el mismo APK y la misma firma.</string>
+    <string name="upd_downloading">Descargando…</string>
+    <string name="upd_verifying">Comprobando la firma…</string>
+    <string name="upd_confirming">Confirma en Android.</string>
+    <string name="upd_need_permission">Falta el permiso «Instalar apps desconocidas». Actívalo en los ajustes de Android y vuelve: la actualización sigue sola.</string>
+    <string name="upd_open_settings">Abrir ajustes</string>
+    <string name="upd_bad_signature">La firma no coincide. No se instala.</string>
+    <string name="upd_failed">No se ha instalado. Prueba más tarde.</string>
+    <string name="priv_perms">Permisos</string>
+    <string name="priv_perm_notify">Notificaciones: solo se piden al activar el aviso de versiones nuevas (o al poner un recordatorio).</string>
+    <string name="priv_perm_install">«Instalar apps desconocidas»: solo se pide al pulsar «Actualizar», para actualizar Wavestr desde GitHub. Android siempre pide confirmación; nunca se instala sola.</string>
 </resources>

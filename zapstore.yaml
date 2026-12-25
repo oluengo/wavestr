@@ -29,6 +29,7 @@ description: |
   - Never sees your private key: sign with Amber (NIP-55) or a bunker (NIP-46), or sign in read-only with your npub.
   - No accounts of its own, no server and no tracking libraries.
   - Favourites are stored on your device; storing them on Nostr is optional and encrypted.
+  - Permissions: notifications only when you turn on the new-version notice (or set a reminder). "Install unknown apps" only when you tap "Update" to update from GitHub inside the app; it checks the signature first and Android always asks you to confirm. It works the same if you installed it from Zapstore: same APK, same signature.
 
   Built with AI · tested by humans.
 license: MIT

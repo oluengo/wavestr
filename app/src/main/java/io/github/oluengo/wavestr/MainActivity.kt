@@ -15,7 +15,6 @@ import io.github.oluengo.wavestr.ui.theme.WavestrTheme
 /** AppCompatActivity para que el selector de idioma por app funcione también en Android < 13. */
 class MainActivity : AppCompatActivity() {
 
-    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,16 +28,28 @@ class MainActivity : AppCompatActivity() {
             }
         }
         // Aviso de versiones nuevas: como mucho una vez al día, al abrir (nunca en segundo plano).
-        if (savedInstanceState == null) container.updates.onAppOpen(container.appScope)
-        if (Build.VERSION.SDK_INT >= 33 && savedInstanceState == null) {
-            // Necesario para ver los controles del reproductor en la notificación.
-            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        // El permiso de notificaciones ya no se pide al arrancar: solo al activar el aviso (o un recordatorio).
+        // Los controles del reproductor no lo necesitan (las notificaciones de medios están exentas).
+        if (savedInstanceState == null) {
+            container.updates.onAppOpen()
+            handleUpdate(intent)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        container.updates.onResumed()
+    }
+
+    /** Desde la notificación «Wavestr X disponible»: «Actualizar a X». */
+    private fun handleUpdate(intent: android.content.Intent?) {
+        if (intent?.action == io.github.oluengo.wavestr.update.AppUpdates.ACTION_UPDATE) container.updates.openOffer()
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         handleShare(intent)
+        handleUpdate(intent)
     }
 
     /**

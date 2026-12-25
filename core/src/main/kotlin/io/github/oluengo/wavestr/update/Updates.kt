@@ -7,14 +7,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
-/** Una versión publicada en GitHub: número y página de la release. */
-data class ReleaseInfo(val version: String, val url: String)
+/**
+ * Una versión publicada en GitHub: número y página de la release; y, si la release lleva APK del canal,
+ * su dirección, su tamaño y su SHA-256 (GitHub lo publica como `digest` de cada archivo).
+ */
+data class ReleaseInfo(
+    val version: String,
+    val url: String,
+    val apkUrl: String? = null,
+    val apkSize: Long? = null,
+    val apkSha256: String? = null,
+)
 
 /** Lo que dice «Buscar ahora» (y la comprobación diaria). */
 sealed interface CheckResult {
@@ -67,8 +79,22 @@ class UpdateChecker(private val http: HttpGet, private val repo: String = "oluen
         val page = o["html_url"]?.jsonPrimitive?.content ?: "https://github.com/$repo/releases"
         val latest = (if (beta) o["name"]?.jsonPrimitive?.content else o["tag_name"]?.jsonPrimitive?.content)
             ?.let(Versions::find) ?: return CheckResult.Offline
-        return if (Versions.compare(latest, current) > 0) CheckResult.NewVersion(ReleaseInfo(latest, page))
-        else CheckResult.UpToDate(current)
+        if (Versions.compare(latest, current) <= 0) return CheckResult.UpToDate(current)
+        // El APK del canal: la beta descarga betas («wavestr-beta-….apk»); la estable, estables («wavestr-X.apk»).
+        val apk = (o["assets"] as? JsonArray).orEmpty().map { it.jsonObject }.firstOrNull { a ->
+            val name = a["name"]?.jsonPrimitive?.content.orEmpty()
+            val link = a["browser_download_url"]?.jsonPrimitive?.content.orEmpty()
+            name.endsWith(".apk") && (if (beta) name.startsWith("wavestr-beta-") else name.startsWith("wavestr-") && !name.startsWith("wavestr-beta-")) &&
+                link.startsWith("https://github.com/$repo/releases/download/")
+        }
+        return CheckResult.NewVersion(
+            ReleaseInfo(
+                latest, page,
+                apkUrl = apk?.get("browser_download_url")?.jsonPrimitive?.content,
+                apkSize = apk?.get("size")?.jsonPrimitive?.longOrNull,
+                apkSha256 = apk?.get("digest")?.jsonPrimitive?.content?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")?.lowercase(),
+            ),
+        )
     }
 
     companion object {
@@ -169,10 +195,21 @@ class UpdateManager(
         if (!isDue()) return null
         store.put(K.last, now().toString())
         val r = runCatching { checker.check(currentVersion, beta) }.getOrNull() as? CheckResult.NewVersion ?: return null
+        found = r.release
         if (store.get(K.notified) == r.release.version) return null
         store.put(K.notified, r.release.version)
         return r.release
     }
+
+    /** «Actualizar a X» (Android): la versión que se ofrece instalar; null si no se enseña. */
+    private val _offer = MutableStateFlow<ReleaseInfo?>(null)
+    val offer: StateFlow<ReleaseInfo?> = _offer.asStateFlow()
+    fun showOffer(release: ReleaseInfo) { _offer.value = release; _banner.value = null }
+    fun closeOffer() { _offer.value = null }
+
+    /** Última versión nueva encontrada en esta sesión (para abrir «Actualizar a X» desde la notificación). */
+    val lastFound: ReleaseInfo? get() = (_result.value as? CheckResult.NewVersion)?.release ?: found
+    private var found: ReleaseInfo? = null
 
     /** Enseña la franja dentro de la app (PC, o Android sin permiso de notificaciones). */
     fun showBanner(release: ReleaseInfo) { _banner.value = release }

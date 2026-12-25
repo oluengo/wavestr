@@ -65,7 +65,7 @@ class AppContainer(app: Application) {
     val zaps = io.github.oluengo.wavestr.nostr.ZapClient(http)
     val surprise = io.github.oluengo.wavestr.ui.common.SurprisePicker(this)
     /** Aviso de versiones nuevas (de serie, desactivado). */
-    val updates = io.github.oluengo.wavestr.update.AppUpdates(app, http)
+    val updates by lazy { io.github.oluengo.wavestr.update.AppUpdates(app, http, appScope) }
 
     /** Aplica al momento los relays que cambie el usuario en Ajustes. */
     fun watchRelays() {

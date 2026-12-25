@@ -563,4 +563,25 @@
     <!-- Bloque propio de Ajustes, plegado -->
     <string name="own_zaps">Zaps</string>
     <string name="own_install">Instal·la l\'app</string>
+    <!-- WAV-005: actualizar dentro de la app -->
+    <string name="upd_update_to">Actualitza a %s</string>
+    <string name="upd_update">Actualitza</string>
+    <string name="upd_not_now">Ara no</string>
+    <string name="upd_news">Novetats</string>
+    <string name="upd_size">APK: %s</string>
+    <string name="upd_step1">Baixar-la de GitHub (millor amb wifi).</string>
+    <string name="upd_step2">Comprovar la signatura.</string>
+    <string name="upd_step3">Permís «Instal·lar aplicacions desconegudes» (només la primera vegada: Android obre la seva configuració, l\'actives i tornes).</string>
+    <string name="upd_step4">Confirmar-ho a Android (les dades es conserven).</string>
+    <string name="upd_same_apk">Val encara que la instal·lessis des de Zapstore o Obtainium: és el mateix APK i la mateixa signatura.</string>
+    <string name="upd_downloading">Baixant…</string>
+    <string name="upd_verifying">Comprovant la signatura…</string>
+    <string name="upd_confirming">Confirma-ho a Android.</string>
+    <string name="upd_need_permission">Falta el permís «Instal·lar aplicacions desconegudes». Activa\'l a la configuració d\'Android i torna: l\'actualització continua sola.</string>
+    <string name="upd_open_settings">Obre la configuració</string>
+    <string name="upd_bad_signature">La signatura no coincideix. No s\'instal·la.</string>
+    <string name="upd_failed">No s\'ha instal·lat. Prova-ho més tard.</string>
+    <string name="priv_perms">Permisos</string>
+    <string name="priv_perm_notify">Notificacions: només es demanen en activar l\'avís de versions noves (o en posar un recordatori).</string>
+    <string name="priv_perm_install">«Instal·lar aplicacions desconegudes»: només es demana en prémer «Actualitza», per actualitzar Wavestr des de GitHub. Android sempre demana confirmació; mai no s\'instal·la sola.</string>
 </resources>

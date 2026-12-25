@@ -6,6 +6,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +25,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
@@ -54,6 +57,7 @@ import io.github.oluengo.wavestr.R
 import io.github.oluengo.wavestr.ui.common.SectionLabel
 import io.github.oluengo.wavestr.ui.theme.Rs
 import io.github.oluengo.wavestr.update.CheckResult
+import io.github.oluengo.wavestr.update.InstallState
 import io.github.oluengo.wavestr.update.ReleaseInfo
 import kotlinx.coroutines.launch
 
@@ -101,7 +105,10 @@ fun UpdatesSection(c: AppContainer) {
         when (val r = result) {
             is CheckResult.NewVersion -> Column(Modifier.padding(top = 8.dp)) {
                 Text(stringResource(R.string.upd_result_new, r.release.version), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-                TextButton(onClick = { openUrl(ctx, r.release.url) }) { Text(stringResource(R.string.upd_view_download) + " ↗") }
+                // Como en Mimamori: se actualiza dentro de la app (si la release no trae APK, la página).
+                TextButton(onClick = { if (r.release.apkUrl != null) m.showOffer(r.release) else openUrl(ctx, r.release.url) }) {
+                    Text(stringResource(R.string.upd_update_to, r.release.version))
+                }
             }
             is CheckResult.UpToDate -> Text(stringResource(R.string.upd_result_ok, m.currentVersion), modifier = Modifier.padding(top = 8.dp))
             CheckResult.Offline -> Text(stringResource(R.string.upd_result_offline), color = Rs.colors.muted, modifier = Modifier.padding(top = 8.dp))
@@ -160,7 +167,80 @@ fun PrivacySection(c: AppContainer) {
         }
         Text(stringResource(R.string.priv_none), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
     }
+    SectionLabel(stringResource(R.string.priv_perms))
+    Group {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("• " + stringResource(R.string.priv_perm_notify), style = MaterialTheme.typography.bodyMedium)
+            Text("• " + stringResource(R.string.priv_perm_install), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
 }
+
+/** «Actualizar a X»: qué va a pasar, antes de empezar; y la barra de progreso. */
+@Composable
+fun UpdateOfferDialog(c: AppContainer) {
+    val release = c.updates.manager.offer.collectAsStateWithLifecycle().value ?: return
+    val state by c.updates.installer.state.collectAsStateWithLifecycle()
+    val ctx = LocalContext.current
+    val close = { c.updates.installer.reset(); c.updates.manager.closeOffer() }
+    val busy = state is InstallState.Downloading || state == InstallState.Verifying || state == InstallState.Confirming
+    AlertDialog(
+        onDismissRequest = { if (!busy) close() },
+        title = { Text(stringResource(R.string.upd_update_to, release.version)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { openUrl(ctx, release.url) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                        Text(stringResource(R.string.upd_news) + " ↗")
+                    }
+                    release.apkSize?.let { Text(" · " + stringResource(R.string.upd_size, sizeMb(it)), color = Rs.colors.muted) }
+                }
+                listOf(R.string.upd_step1, R.string.upd_step2, R.string.upd_step3, R.string.upd_step4).forEachIndexed { i, step ->
+                    Text("${i + 1}. " + stringResource(step), style = MaterialTheme.typography.bodyMedium)
+                }
+                Text(stringResource(R.string.upd_same_apk), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall)
+                when (val st = state) {
+                    is InstallState.Downloading -> {
+                        val pct = st.percent
+                        Text(stringResource(R.string.upd_downloading) + (pct?.let { " $it %" } ?: ""), fontWeight = FontWeight.SemiBold)
+                        if (pct != null) LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth())
+                        else LinearProgressIndicator(Modifier.fillMaxWidth())
+                    }
+                    InstallState.Verifying -> { Text(stringResource(R.string.upd_verifying), fontWeight = FontWeight.SemiBold); LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                    InstallState.Confirming -> { Text(stringResource(R.string.upd_confirming), fontWeight = FontWeight.SemiBold); LinearProgressIndicator(progress = { 1f }, modifier = Modifier.fillMaxWidth()) }
+                    InstallState.NeedsPermission -> Text(stringResource(R.string.upd_need_permission), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    InstallState.BadSignature -> Text(stringResource(R.string.upd_bad_signature), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                    InstallState.Offline -> Text(stringResource(R.string.upd_result_offline), color = MaterialTheme.colorScheme.error)
+                    InstallState.Failed -> Text(stringResource(R.string.upd_failed), color = MaterialTheme.colorScheme.error)
+                    InstallState.Idle -> {}
+                }
+            }
+        },
+        dismissButton = { if (!busy) TextButton(onClick = close) { Text(stringResource(R.string.upd_not_now)) } },
+        confirmButton = {
+            when (state) {
+                InstallState.NeedsPermission -> Button(onClick = { c.updates.update(release) }) { Text(stringResource(R.string.upd_open_settings)) }
+                InstallState.BadSignature -> Button(onClick = close) { Text(stringResource(R.string.close)) }
+                else -> Button(onClick = { c.updates.update(release) }, enabled = !busy) { Text(stringResource(R.string.upd_update)) }
+            }
+        },
+    )
+}
+
+/** La confirmación de Android, cuando la pide (como en Mimamori). */
+@Composable
+fun UpdateConfirmHost(c: AppContainer) {
+    val ctx = LocalContext.current
+    val confirm by c.updates.confirm.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(confirm) {
+        confirm?.let {
+            c.updates.confirmShown()
+            runCatching { ctx.startActivity(it) }.onFailure { c.updates.installer.androidAnswered(false) }
+        }
+    }
+}
+
+private fun sizeMb(bytes: Long): String = java.text.NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1; minimumFractionDigits = 1 }.format(bytes / 1_000_000.0) + " MB"
 
 /** La pregunta de la primera vez (una sola vez, tras instalar o actualizar). */
 @Composable
@@ -189,7 +269,9 @@ fun UpdateBanner(c: AppContainer) {
                 Text(stringResource(R.string.upd_notify_title, release.version), fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.upd_notify_body, c.updates.manager.currentVersion), style = MaterialTheme.typography.bodySmall)
             }
-            TextButton(onClick = { openUrl(ctx, release.url); c.updates.manager.dismissBanner() }) { Text(stringResource(R.string.upd_view_download)) }
+            TextButton(onClick = { if (release.apkUrl != null) c.updates.manager.showOffer(release) else { openUrl(ctx, release.url); c.updates.manager.dismissBanner() } }) {
+                Text(stringResource(R.string.upd_update))
+            }
             IconButton(onClick = { c.updates.manager.dismissBanner() }) { Icon(Icons.Outlined.Close, stringResource(R.string.close)) }
         }
     }

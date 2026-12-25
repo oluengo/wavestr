@@ -84,6 +84,8 @@ fun WavestrRoot(c: AppContainer) {
     io.github.oluengo.wavestr.ui.common.IncomingShareHost(c)
     // Aviso de versiones nuevas: la pregunta de la primera vez (una sola vez).
     io.github.oluengo.wavestr.ui.settings.UpdatesAskDialog(c)
+    io.github.oluengo.wavestr.ui.settings.UpdateOfferDialog(c)
+    io.github.oluengo.wavestr.ui.settings.UpdateConfirmHost(c)
     // Recordatorio tocado: si ya está en directo, a sonar; si no, el perfil del streamer.
     val open by c.openStream.collectAsStateWithLifecycle()
     val untitled = stringResource(R.string.untitled_stream)

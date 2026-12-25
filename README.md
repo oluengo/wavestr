@@ -65,6 +65,7 @@ If it disappears after an Android Auto update, check that **Unknown sources** is
 - **Never sees your private key:** sign with Amber (NIP-55) or a bunker (NIP-46), or sign in read-only with your npub.
 - No accounts of its own, no server and no tracking libraries. It connects to Nostr relays, the radio directory and the stations you listen to. Only if you turn on the new-version notice, it also checks GitHub once a day.
 - Favourites are stored on your device; storing them on Nostr is optional and they're encrypted.
+- **Permissions (Android):** notifications are only asked for when you turn on the new-version notice (or set a reminder). "Install unknown apps" is only asked for when you tap "Update", to update Wavestr from GitHub inside the app: it checks that the APK has the same signature as the installed app, and Android always asks you to confirm — it never installs by itself.
 
 ## Development
 

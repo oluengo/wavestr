@@ -564,4 +564,25 @@
     <!-- Bloque propio de Ajustes, plegado -->
     <string name="own_zaps">Zaps</string>
     <string name="own_install">Install app</string>
+    <!-- WAV-005: actualizar dentro de la app -->
+    <string name="upd_update_to">Update to %s</string>
+    <string name="upd_update">Update</string>
+    <string name="upd_not_now">Not now</string>
+    <string name="upd_news">What\'s new</string>
+    <string name="upd_size">APK: %s</string>
+    <string name="upd_step1">Download from GitHub (better on Wi-Fi).</string>
+    <string name="upd_step2">Check the signature.</string>
+    <string name="upd_step3">Permission «Install unknown apps» (only the first time: Android opens its settings, you turn it on and come back).</string>
+    <string name="upd_step4">Confirm in Android (your data is kept).</string>
+    <string name="upd_same_apk">It works even if you installed it from Zapstore or Obtainium: it is the same APK with the same signature.</string>
+    <string name="upd_downloading">Downloading…</string>
+    <string name="upd_verifying">Checking the signature…</string>
+    <string name="upd_confirming">Confirm in Android.</string>
+    <string name="upd_need_permission">Wavestr needs «Install unknown apps». Turn it on in Android\'s settings and come back: the update carries on by itself.</string>
+    <string name="upd_open_settings">Open settings</string>
+    <string name="upd_bad_signature">The signature does not match. It is not installed.</string>
+    <string name="upd_failed">It was not installed. Try again later.</string>
+    <string name="priv_perms">Permissions</string>
+    <string name="priv_perm_notify">Notifications: only asked when you turn on the new-version notice (or set a reminder).</string>
+    <string name="priv_perm_install">«Install unknown apps»: only asked when you tap «Update», to update Wavestr from GitHub. Android always asks you to confirm; it never installs by itself.</string>
 </resources>
