@@ -15,6 +15,13 @@
 
 **Wavestr** brings together radio stations from all over the world and live streams from the people you follow on Nostr, with the same favourites and the same player. For Android, in the browser (PWA) and, in beta, on desktop. Free, no ads. In Catalan, Spanish and English.
 
+## What's new in 0.16.0
+
+- **Optional new-version notice** (off by default): at most once a day, when you open the app, it checks GitHub and tells you if there's a new version. It never downloads anything and sends none of your data.
+- **Settings reorganised** in the same order as the other apps: Wavestr's own settings first, then General, Nostr, Updates, Privacy and About.
+
+Earlier versions: [Changelog](CHANGELOG.md) · [Releases](https://github.com/oluengo/wavestr/releases)
+
 ## What it does
 
 - **Nostr streams (NIP-53)** from people you follow, or from all of Nostr: audio-only or video without cutting the stream, with chat, reactions and zaps.
@@ -56,7 +63,7 @@ If it disappears after an Android Auto update, check that **Unknown sources** is
 ## Privacy
 
 - **Never sees your private key:** sign with Amber (NIP-55) or a bunker (NIP-46), or sign in read-only with your npub.
-- No accounts of its own, no server and no tracking libraries. It connects to Nostr relays, the radio directory and the stations you listen to.
+- No accounts of its own, no server and no tracking libraries. It connects to Nostr relays, the radio directory and the stations you listen to. Only if you turn on the new-version notice, it also checks GitHub once a day.
 - Favourites are stored on your device; storing them on Nostr is optional and they're encrypted.
 
 ## Development

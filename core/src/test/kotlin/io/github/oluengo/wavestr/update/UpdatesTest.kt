@@ -99,8 +99,12 @@ class UpdatesTest {
         val store = MemoryStore()
         val m = UpdateManager(store, UpdateChecker({ HttpReply(200, stable) }), "0.16.0", false)
         assertTrue(m.shouldAsk)
+        assertTrue(m.askPending.value)
         m.answerFirstRun(false)
         assertFalse(m.shouldAsk)
+        assertFalse(m.askPending.value)
+        // Se pregunta una sola vez: otra instancia (otro arranque) ya no pregunta.
+        assertFalse(UpdateManager(store, UpdateChecker({ HttpReply(200, stable) }), "0.16.0", false).askPending.value)
         assertFalse(m.enabled.value)
         val yes = UpdateManager(MemoryStore(), UpdateChecker({ HttpReply(200, stable) }), "0.16.0", false)
         yes.answerFirstRun(true)

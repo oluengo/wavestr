@@ -59,6 +59,12 @@ class DesktopContainer {
     val zaps = io.github.oluengo.wavestr.nostr.ZapClient(http)
     val favSync = DesktopFavSync(settings, library, nostr, relays, signer, FileStore(File(AppInfo.dataDir, "favsync.properties")), scope)
     val reminders = DesktopReminders(AppInfo.dataDir, scope)
+    /** Aviso de versiones nuevas (de serie, desactivado): como mucho una vez al día, al abrir. */
+    val updates = io.github.oluengo.wavestr.update.UpdateManager(
+        FileStore(File(AppInfo.dataDir, "updates.properties")),
+        io.github.oluengo.wavestr.update.UpdateChecker(io.github.oluengo.wavestr.update.UpdateChecker.okHttp(http, "${AppInfo.name.replace(' ', '-')}/${AppInfo.version} (github.com/oluengo/wavestr)")),
+        AppInfo.version, AppInfo.beta,
+    )
     /** Enlace compartido pendiente de revisar (vista previa para importarlo). */
     val incomingShare = kotlinx.coroutines.flow.MutableStateFlow<io.github.oluengo.wavestr.data.Shared?>(null)
     /** Directo a abrir al pulsar un recordatorio: (dirección, anfitrión). */
@@ -66,6 +72,9 @@ class DesktopContainer {
 
     init {
         favSync.start()
+        if (System.getProperty("wavestr.smoke") == null && updates.isDue()) scope.launch {
+            updates.autoCheck()?.let(updates::showBanner)
+        }
         reminders.onFire = { r ->
             val text = if (r.leadMin == 0) t("reminder_now", r.hostName) else t("reminder_soon", r.leadMin, r.hostName)
             SystemNotify.show(r.title, text)
@@ -211,6 +220,7 @@ private suspend fun smokeTest(c: DesktopContainer, window: java.awt.Window) {
     report("notice", "Escritorio paso: parar")
     c.player.stop()
     kotlinx.coroutines.delay(2_000)
+    smokeUpdates(::report)
     report("notice", "Escritorio paso: radio")
     c.player.play(NowPlaying("smoke-radio", "https://ice2.somafm.com/groovesalad-128-mp3", "SomaFM", "", null, null, isLive = false))
     kotlinx.coroutines.delay(24_000)
@@ -234,4 +244,27 @@ private suspend fun smokeTest(c: DesktopContainer, window: java.awt.Window) {
         for (y in 0 until img.height step 7) for (x in 0 until img.width step 7) colors += img.getRGB(x, y)
         report("notice", "Escritorio captura: ${img.width}x${img.height}, ${colors.size} colores distintos")
     }.onFailure { report("warning", "Escritorio captura: ${it.message}") }
+}
+
+/** Prueba del aviso de actualización con respuestas de GitHub simuladas (sin red ni datos reales). */
+private suspend fun smokeUpdates(report: (String, String) -> Unit) {
+    report("notice", "Escritorio paso: aviso de actualización")
+    val mem = io.github.oluengo.wavestr.data.MemoryStore()
+    var reply = io.github.oluengo.wavestr.update.HttpReply(200, """{"tag_name":"v99.0.0","html_url":"https://github.com/oluengo/wavestr/releases/tag/v99.0.0"}""")
+    val u = io.github.oluengo.wavestr.update.UpdateManager(mem, io.github.oluengo.wavestr.update.UpdateChecker({ reply }), "0.16.0", false)
+    val problems = mutableListOf<String>()
+    if (u.enabled.value) problems += "selector no empieza en No"
+    if (!u.askPending.value) problems += "no hace la pregunta de la primera vez"
+    u.answerFirstRun(false)
+    if (u.askPending.value || u.enabled.value) problems += "la respuesta «No» no se guarda"
+    val new = u.checkNow()
+    if (new !is io.github.oluengo.wavestr.update.CheckResult.NewVersion) problems += "«Buscar ahora» (nueva): $new"
+    reply = io.github.oluengo.wavestr.update.HttpReply(200, """{"tag_name":"v0.16.0","html_url":"x"}""")
+    val ok = u.checkNow()
+    if (ok !is io.github.oluengo.wavestr.update.CheckResult.UpToDate) problems += "«Buscar ahora» (al día): $ok"
+    reply = io.github.oluengo.wavestr.update.HttpReply(503, "")
+    val off = u.checkNow()
+    if (off != io.github.oluengo.wavestr.update.CheckResult.Offline) problems += "«Buscar ahora» (sin conexión): $off"
+    report(if (problems.isEmpty()) "notice" else "error",
+        "Escritorio aviso de actualización: " + if (problems.isEmpty()) "selector No por defecto, pregunta inicial, nueva/al día/sin conexión OK · «${t("upd_result_new", "99.0.0")}» · «${t("upd_result_ok", "0.16.0")}» · «${t("upd_result_offline")}»" else problems.joinToString("; "))
 }

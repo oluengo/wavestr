@@ -166,15 +166,15 @@ fun PrivacySection(c: AppContainer) {
 @Composable
 fun UpdatesAskDialog(c: AppContainer) {
     val m = c.updates.manager
-    var show by remember { mutableStateOf(m.shouldAsk) }
+    val show by m.askPending.collectAsStateWithLifecycle()
     val askNotifications = rememberNotificationAsk()
     if (!show) return
     AlertDialog(
         onDismissRequest = {},
         title = { Text(stringResource(R.string.upd_ask_title)) },
         text = { Text(stringResource(R.string.upd_ask_body)) },
-        dismissButton = { TextButton(onClick = { m.answerFirstRun(false); show = false }) { Text(stringResource(R.string.upd_no)) } },
-        confirmButton = { Button(onClick = { m.answerFirstRun(true); show = false; askNotifications() }) { Text(stringResource(R.string.upd_ask_yes)) } },
+        dismissButton = { TextButton(onClick = { m.answerFirstRun(false) }) { Text(stringResource(R.string.upd_no)) } },
+        confirmButton = { Button(onClick = { m.answerFirstRun(true); askNotifications() }) { Text(stringResource(R.string.upd_ask_yes)) } },
     )
 }
 

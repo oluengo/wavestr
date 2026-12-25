@@ -128,6 +128,9 @@ class UpdateManager(
 
     /** ¿Hay que hacer la pregunta de la primera vez («¿Te aviso de versiones nuevas?»)? */
     val shouldAsk: Boolean get() = store.get(K.asked) == null
+    private val _askPending = MutableStateFlow(shouldAsk)
+    /** Lo mismo, para la interfaz: pasa a false al responder o al cambiar el selector en Ajustes. */
+    val askPending: StateFlow<Boolean> = _askPending.asStateFlow()
 
     fun answerFirstRun(enable: Boolean) {
         store.put(K.asked, "1")
@@ -137,6 +140,7 @@ class UpdateManager(
     fun setEnabled(on: Boolean) {
         store.put(K.enabled, if (on) "1" else null)
         store.put(K.asked, "1")
+        _askPending.value = false
         _enabled.value = on
     }
 

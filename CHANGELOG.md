@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.16.0]
+
+- **New-version notice (optional, off by default):** Settings › Updates has "Notify me of new versions" (Yes/No). With Yes, Wavestr checks GitHub (api.github.com) at most once a day, when you open it — never in the background, and it sends none of your data. On Android it shows a notification ("Wavestr X available"), once per version, that opens the release page; it doesn't download or install anything. On desktop it shows a strip inside the app. "Check now" works even with No. Stable checks stable releases; the beta checks the beta.
+- **First-run question:** after installing or updating, Wavestr asks once whether to notify you of new versions.
+- **Settings reorganised** in the same order as the other apps (Usus, Tansu, Mimamori): Wavestr's own settings at the top (Playback, Zaps; Window on desktop), then General (language, theme), Nostr (account, relays, backups), Updates, Privacy ("What Wavestr connects to") and About (version and what's new, code and licence, support). On Android, desktop and web; the web's Updates just says it updates itself.
+
 ## [0.15.0]
 
 - **Share a stream:** the text reads "discovering a new #stream on #nostr via #wavestr" (in the app's language, same hashtags), with a link to the stream's new Wavestr page and, after two line breaks, the streamer: on Nostr just the mention (nostr:npub…, the client shows the name); in Share › Text, the name and an njump link. Also in Share › Text on desktop and web.

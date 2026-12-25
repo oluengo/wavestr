@@ -17,6 +17,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -69,98 +70,149 @@ import java.util.Date
 
 private const val REPO_URL = "https://github.com/oluengo/wavestr"
 
+/**
+ * Ajustes: índice por bloques en el orden común (Usus, Wavestr, Tansu, Mimamori):
+ * 1) lo propio de Wavestr, arriba y destacado; 2) General; 3) Nostr; 4) Actualizaciones;
+ * 5) Privacidad; 6) Acerca de. Cada bloque abre su pantalla.
+ */
+private enum class Block(val title: String) {
+    PLAYBACK("settings_playback"), WALLET("wallet_title"), WINDOW("desk_window"),
+    GENERAL("set_general"), NOSTR("set_nostr"), UPDATES("upd_title"), PRIVACY("set_privacy"), ABOUT("settings_about"),
+}
+
 @Composable
 fun SettingsScreen(c: DesktopContainer) {
     val s by c.settings.flow.collectAsState()
+    var open by remember { mutableStateOf<Block?>(null) }
+    val updatesOn by c.updates.enabled.collectAsState()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ScreenHeader(t("tab_settings"), null) { HeaderActions(c) }
+        val sec = open
+        if (sec == null) {
+            ScreenHeader(t("tab_settings"), null) { HeaderActions(c) }
+        } else Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { open = null }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, t("back")) }
+            Text(t(sec.title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        }
         Column(Modifier.padding(horizontal = 20.dp).widthIn(max = 720.dp)) {
-            SectionLabel(t("settings_appearance"))
-            Group {
-                Text(t("settings_theme"), fontWeight = FontWeight.SemiBold)
-                val themes = listOf(ThemeMode.LIGHT to "theme_light", ThemeMode.DARK to "theme_dark", ThemeMode.SYSTEM to "theme_system")
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    themes.forEachIndexed { i, (m, label) ->
-                        SegmentedButton(s.theme == m, { c.settings.setTheme(m) }, SegmentedButtonDefaults.itemShape(i, themes.size)) { Text(t(label)) }
+            when (sec) {
+                null -> {
+                    fun summary(b: Block): String = when (b) {
+                        Block.PLAYBACK -> t("buffer_title")
+                        Block.WALLET -> t("wallet_title")
+                        Block.WINDOW -> t("desk_keep_in_tray")
+                        Block.GENERAL -> t("settings_language") + " · " + t("settings_theme")
+                        Block.NOSTR -> t("settings_account") + " · " + t("settings_relays") + " · " + t("set_copies")
+                        Block.UPDATES -> t(if (updatesOn) "upd_sum_on" else "upd_sum_off")
+                        Block.PRIVACY -> t("priv_sum")
+                        Block.ABOUT -> t("version", AppInfo.version)
+                    }
+                    listOf(
+                        listOf(Block.PLAYBACK, Block.WALLET, Block.WINDOW),
+                        listOf(Block.GENERAL), listOf(Block.NOSTR), listOf(Block.UPDATES), listOf(Block.PRIVACY), listOf(Block.ABOUT),
+                    ).forEachIndexed { bi, block ->
+                        Box(Modifier.padding(top = if (bi == 0) 8.dp else 12.dp)) {
+                            Group(highlight = bi == 0) {
+                                block.forEachIndexed { i, b ->
+                                    if (i > 0) HorizontalDivider(color = Rs.colors.line, modifier = Modifier.padding(vertical = 6.dp))
+                                    Row(Modifier.fillMaxWidth().clickable { open = b }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(t(b.title), fontWeight = FontWeight.SemiBold)
+                                            Text(summary(b), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                                        }
+                                        Text("›", color = Rs.colors.muted)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
-                HorizontalDivider(color = Rs.colors.line, modifier = Modifier.padding(vertical = 12.dp))
-                Text(t("settings_accent"), fontWeight = FontWeight.SemiBold)
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Accent.entries.forEach { a ->
-                        Box(
-                            Modifier.size(34.dp).clip(CircleShape).background(accentSwatch(a))
-                                .border(3.dp, if (s.accent == a) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
-                                .selectable(selected = s.accent == a, role = Role.RadioButton) { c.settings.setAccent(a) },
-                        )
+                Block.PLAYBACK -> {
+                Group {
+                    Text(t("buffer_title"), fontWeight = FontWeight.SemiBold)
+                    Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        io.github.oluengo.wavestr.player.BufferMode.entries.forEach { m ->
+                            androidx.compose.material3.FilterChip(
+                                selected = s.bufferMode == m, onClick = { c.settings.setBufferMode(m) },
+                                label = {
+                                    Text(when (m) {
+                                        io.github.oluengo.wavestr.player.BufferMode.AUTO -> t("buffer_auto")
+                                        io.github.oluengo.wavestr.player.BufferMode.LIVE -> t("buffer_live")
+                                        else -> t("buffer_seconds", (io.github.oluengo.wavestr.player.BufferPolicy.marginMs(m) / 1000).toInt())
+                                    })
+                                },
+                            )
+                        }
                     }
+                    Text(t("buffer_sub"), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall)
                 }
-            }
 
-            SectionLabel(t("settings_playback"))
-            Group {
-                Text(t("buffer_title"), fontWeight = FontWeight.SemiBold)
-                Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    io.github.oluengo.wavestr.player.BufferMode.entries.forEach { m ->
-                        androidx.compose.material3.FilterChip(
-                            selected = s.bufferMode == m, onClick = { c.settings.setBufferMode(m) },
-                            label = {
-                                Text(when (m) {
-                                    io.github.oluengo.wavestr.player.BufferMode.AUTO -> t("buffer_auto")
-                                    io.github.oluengo.wavestr.player.BufferMode.LIVE -> t("buffer_live")
-                                    else -> t("buffer_seconds", (io.github.oluengo.wavestr.player.BufferPolicy.marginMs(m) / 1000).toInt())
-                                })
-                            },
-                        )
-                    }
                 }
-                Text(t("buffer_sub"), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall)
-            }
-
-            SectionLabel(t("settings_language"))
-            Group {
-                listOf<Pair<String?, String>>(null to t("lang_system"), "ca" to "Català", "es" to "Español", "en" to "English").forEach { (tag, label) ->
+                Block.WALLET -> WalletSection(c)
+                Block.WINDOW -> {
+                Group {
                     Row(
-                        Modifier.fillMaxWidth().selectable(selected = s.language == tag, role = Role.RadioButton) { c.settings.setLanguage(tag) }.padding(vertical = 2.dp),
+                        Modifier.fillMaxWidth().selectable(selected = s.keepInTray, role = Role.Switch) { c.settings.setKeepInTray(!s.keepInTray) },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = s.language == tag, onClick = null)
-                        Text(label, modifier = Modifier.padding(start = 8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(t("desk_keep_in_tray"), fontWeight = FontWeight.SemiBold)
+                            Text(t("desk_keep_in_tray_sub"), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Switch(checked = s.keepInTray, onCheckedChange = null)
                     }
                 }
-            }
 
-            SectionLabel(t("settings_account"))
-            AccountSection(c, s.pubkey)
-
-            SectionLabel(t("wallet_title"))
-            WalletSection(c)
-
-            SectionLabel(t("fav_sync_title"))
-            FavSyncSection(c)
-
-            SectionLabel(t("desk_window"))
-            Group {
-                Row(
-                    Modifier.fillMaxWidth().selectable(selected = s.keepInTray, role = Role.Switch) { c.settings.setKeepInTray(!s.keepInTray) },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(t("desk_keep_in_tray"), fontWeight = FontWeight.SemiBold)
-                        Text(t("desk_keep_in_tray_sub"), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall)
-                    }
-                    Switch(checked = s.keepInTray, onCheckedChange = null)
                 }
+                Block.GENERAL -> {
+                    SectionLabel(t("settings_language"))
+                Group {
+                    listOf<Pair<String?, String>>(null to t("lang_system"), "ca" to "Català", "es" to "Español", "en" to "English").forEach { (tag, label) ->
+                        Row(
+                            Modifier.fillMaxWidth().selectable(selected = s.language == tag, role = Role.RadioButton) { c.settings.setLanguage(tag) }.padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = s.language == tag, onClick = null)
+                            Text(label, modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+
+                    SectionLabel(t("settings_theme"))
+                Group {
+                    Text(t("settings_theme"), fontWeight = FontWeight.SemiBold)
+                    val themes = listOf(ThemeMode.LIGHT to "theme_light", ThemeMode.DARK to "theme_dark", ThemeMode.SYSTEM to "theme_system")
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                        themes.forEachIndexed { i, (m, label) ->
+                            SegmentedButton(s.theme == m, { c.settings.setTheme(m) }, SegmentedButtonDefaults.itemShape(i, themes.size)) { Text(t(label)) }
+                        }
+                    }
+                    HorizontalDivider(color = Rs.colors.line, modifier = Modifier.padding(vertical = 12.dp))
+                    Text(t("settings_accent"), fontWeight = FontWeight.SemiBold)
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Accent.entries.forEach { a ->
+                            Box(
+                                Modifier.size(34.dp).clip(CircleShape).background(accentSwatch(a))
+                                    .border(3.dp, if (s.accent == a) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
+                                    .selectable(selected = s.accent == a, role = Role.RadioButton) { c.settings.setAccent(a) },
+                            )
+                        }
+                    }
+                }
+
+                }
+                Block.NOSTR -> {
+                    SectionLabel(t("settings_account"))
+                    AccountSection(c, s.pubkey)
+                    SectionLabel(t("settings_relays"))
+                    RelaysSection(c, s.pubkey, s.appRelays)
+                    SectionLabel(t("set_copies"))
+                    FavSyncSection(c)
+                    Box(Modifier.padding(top = 12.dp)) { BackupSection(c) }
+                }
+                Block.UPDATES -> UpdatesSection(c)
+                Block.PRIVACY -> PrivacySection(c)
+                Block.ABOUT -> AboutSection()
             }
-
-            SectionLabel(t("settings_relays"))
-            RelaysSection(c, s.pubkey, s.appRelays)
-
-            SectionLabel(t("backup_title"))
-            BackupSection(c)
-
-            SectionLabel(t("settings_about"))
-            AboutSection()
             Box(Modifier.padding(vertical = 24.dp))
         }
     }
@@ -275,6 +327,7 @@ private fun AboutSection() {
         Text(t("about_warranty"), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
         HorizontalDivider(color = Rs.colors.line, modifier = Modifier.padding(vertical = 10.dp))
         listOf(
+            t("about_news") to "$REPO_URL/blob/main/CHANGELOG.md",
             t("about_source") to REPO_URL,
             t("about_bug") to "$REPO_URL/issues/new?labels=bug",
             t("about_idea") to "$REPO_URL/issues/new?labels=enhancement",

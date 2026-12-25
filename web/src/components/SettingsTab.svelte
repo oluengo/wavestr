@@ -57,11 +57,84 @@
   }
   const syncText = $derived(({ working: t('fav_sync_working'), done: app.lastSync ? t('desk_fav_sync_done', new Date(app.lastSync).toLocaleString()) : '', failed: t('desk_fav_sync_failed'), no_signer: t('desk_fav_sync_no_signer'), too_big: t('desk_fav_sync_too_big'), off: '' } as Record<string, string>)[app.syncStatus])
   const ACC: Accent[] = ['violet', 'green', 'coral', 'blue', 'raspberry']
+
+  // Ajustes: índice por bloques en el orden común (Usus, Wavestr, Tansu, Mimamori). Cada bloque abre su pantalla.
+  declare const __WAVESTR_VERSION__: string
+  const VERSION = __WAVESTR_VERSION__
+  type Sec = 'wallet' | 'install' | 'general' | 'nostr' | 'updates' | 'privacy' | 'about'
+  const BLOCKS: Sec[][] = [['wallet', 'install'], ['general'], ['nostr'], ['updates'], ['privacy'], ['about']]
+  const TITLES: Record<Sec, string> = { wallet: 'wallet_title', install: 'web_install_title', general: 'set_general', nostr: 'set_nostr', updates: 'upd_title', privacy: 'set_privacy', about: 'settings_about' }
+  let sec = $state<Sec | null>(null)
+  function summary(b: Sec): string {
+    switch (b) {
+      case 'wallet': return app.wallet ? (app.wallet.lud16 || 'NWC') : t('wallet_none')
+      case 'install': return t('web_install_sub')
+      case 'general': return ({ es: 'Español', en: 'English', ca: 'Català' })[lang] + ' · ' + t('theme_' + app.theme)
+      case 'nostr': return (app.session ? bestName(me ?? undefined, app.session.pubkey) : t('account_none')) + ' · ' + t('settings_relays') + ' · ' + t('set_copies')
+      case 'updates': return t('version', VERSION) + ' · ' + t('upd_web_auto')
+      case 'privacy': return t('priv_sum')
+      case 'about': return t('about_source') + ' · ' + t('support_title')
+    }
+  }
 </script>
 
-<h1>{t('tab_settings')}</h1>
+{#if sec === null}
+  <h1>{t('tab_settings')}</h1>
+  {#each BLOCKS as block, bi}
+    <div class="card idx" class:hl={bi === 0}>
+      {#each block.filter(b => b !== 'install' || install) as b}
+        <button class="opt row" onclick={() => (sec = b)}>
+          <div class="grow"><div class="bold">{t(TITLES[b])}</div><div class="muted small">{summary(b)}</div></div>
+          <span class="muted">›</span>
+        </button>
+      {/each}
+    </div>
+  {/each}
+{:else}
+  <div class="row head"><button class="btn text" onclick={() => (sec = null)} aria-label={t('back')}>←</button><h1 class="grow">{t(TITLES[sec])}</h1></div>
+  {#if sec === 'wallet'}
+<div class="card box">
+  {#if app.wallet}
+    <div class="row">
+      <div class="grow"><div class="bold">{app.wallet.lud16 || 'NWC'}</div><div class="muted small">{t('wallet_connected_sub', fmt(app.spentThisMonth), fmt(app.budget))}</div></div>
+      <button class="btn text" onclick={test} disabled={testing}>{t('wallet_test')}</button>
+      <button class="btn text" style="color: var(--live)" onclick={() => { app.setNwc(null); nwcMsg = null }}>{t('wallet_disconnect')}</button>
+    </div>
+    <p class="bold small">{t('wallet_budget')}</p>
+    <div class="row wrap">{#each [1000, 5000, 10000, 50000, 100000] as b}<button class="chip" class:on={app.budget === b} onclick={() => app.setBudget(b)}>{fmt(b)}</button>{/each}</div>
+    <p class="muted tiny">{t('wallet_budget_sub')}</p>
+    <p class="bold small">{t('wallet_default_zap')}</p>
+    <div class="row wrap">{#each [21, 100, 500, 1000, 5000] as a}<button class="chip" class:on={app.defaultZap === a} onclick={() => app.setDefaultZap(a)}>{fmt(a)}</button>{/each}</div>
+  {:else}
+    <p class="bold">{t('wallet_none')}</p>
+    <p class="muted small">{t('web_wallet_none_sub')}</p>
+    <div class="row">
+      <input class="field grow" placeholder="nostr+walletconnect://…" bind:value={nwcText} />
+      <button class="btn" onclick={connectNwc} disabled={!nwcText.trim() || testing}>{t('wallet_connect_short')}</button>
+    </div>
+    <p class="muted tiny">{t('web_wallet_security')}</p>
+  {/if}
+  {#if nwcMsg}<p class="small">{nwcMsg}</p>{/if}
+</div>
 
-<div class="section-label">{t('settings_account')}</div>
+  {:else if sec === 'install' && install}
+    <div class="card box"><p class="muted small">{t('web_install_sub')}</p><button class="btn primary" onclick={install}>{t('web_install')}</button></div>
+  {:else if sec === 'general'}
+<div class="card box">
+  <p class="bold small">{t('settings_language')}</p>
+  <div class="row wrap">
+    {#each LANGS as l}<button class="chip" class:on={lang === l} onclick={() => setLang(l as Lang)}>{({ es: 'Español', en: 'English', ca: 'Català' })[l]}</button>{/each}
+  </div>
+  <p class="bold small">{t('settings_theme')}</p>
+  <div class="row wrap">{#each ['system', 'light', 'dark'] as th}<button class="chip" class:on={app.theme === th} onclick={() => app.setTheme(th as Theme)}>{t('theme_' + th)}</button>{/each}</div>
+  <p class="bold small">{t('settings_accent')}</p>
+  <div class="row wrap">
+    {#each ACC as a}<button class="dot" class:on={app.accent === a} style:background={ACCENTS[a][0]} onclick={() => app.setAccent(a)} title={t('accent_' + a)} aria-label={t('accent_' + a)}></button>{/each}
+  </div>
+</div>
+
+  {:else if sec === 'nostr'}
+    <div class="section-label">{t('settings_account')}</div>
 <div class="card box">
   {#if !app.session}
     <p class="bold">{t('account_none')}</p>
@@ -90,32 +163,15 @@
   {/if}
 </div>
 
-<div class="section-label">{t('wallet_title')}</div>
+<div class="section-label">{t('settings_relays')}</div>
 <div class="card box">
-  {#if app.wallet}
-    <div class="row">
-      <div class="grow"><div class="bold">{app.wallet.lud16 || 'NWC'}</div><div class="muted small">{t('wallet_connected_sub', fmt(app.spentThisMonth), fmt(app.budget))}</div></div>
-      <button class="btn text" onclick={test} disabled={testing}>{t('wallet_test')}</button>
-      <button class="btn text" style="color: var(--live)" onclick={() => { app.setNwc(null); nwcMsg = null }}>{t('wallet_disconnect')}</button>
-    </div>
-    <p class="bold small">{t('wallet_budget')}</p>
-    <div class="row wrap">{#each [1000, 5000, 10000, 50000, 100000] as b}<button class="chip" class:on={app.budget === b} onclick={() => app.setBudget(b)}>{fmt(b)}</button>{/each}</div>
-    <p class="muted tiny">{t('wallet_budget_sub')}</p>
-    <p class="bold small">{t('wallet_default_zap')}</p>
-    <div class="row wrap">{#each [21, 100, 500, 1000, 5000] as a}<button class="chip" class:on={app.defaultZap === a} onclick={() => app.setDefaultZap(a)}>{fmt(a)}</button>{/each}</div>
-  {:else}
-    <p class="bold">{t('wallet_none')}</p>
-    <p class="muted small">{t('web_wallet_none_sub')}</p>
-    <div class="row">
-      <input class="field grow" placeholder="nostr+walletconnect://…" bind:value={nwcText} />
-      <button class="btn" onclick={connectNwc} disabled={!nwcText.trim() || testing}>{t('wallet_connect_short')}</button>
-    </div>
-    <p class="muted tiny">{t('web_wallet_security')}</p>
-  {/if}
-  {#if nwcMsg}<p class="small">{nwcMsg}</p>{/if}
+  <p class="muted small">{t('relays_app_sub')}</p>
+  <textarea class="field mono" rows="4" bind:value={relays}></textarea>
+  <div class="row"><button class="btn" onclick={saveRelays}>{t('save')}</button>
+    <button class="btn text" onclick={() => { setAppRelays(null); relays = BUILTIN_RELAYS.join('\n') }}>{t('relays_restore')}</button></div>
 </div>
 
-<div class="section-label">{t('fav_sync_title')}</div>
+    <div class="section-label">{t('set_copies')}</div>
 <div class="card box">
   <div class="row">
     <div class="grow"><div class="bold">{t('fav_sync_toggle')}</div><div class="muted small">{t(app.canSign ? 'desk_fav_sync_sub' : 'web_fav_sync_needs_signer')}</div></div>
@@ -126,21 +182,6 @@
   {/if}
 </div>
 
-<div class="section-label">{t('settings_appearance_lang')}</div>
-<div class="card box">
-  <p class="bold small">{t('settings_theme')}</p>
-  <div class="row wrap">{#each ['system', 'light', 'dark'] as th}<button class="chip" class:on={app.theme === th} onclick={() => app.setTheme(th as Theme)}>{t('theme_' + th)}</button>{/each}</div>
-  <p class="bold small">{t('settings_accent')}</p>
-  <div class="row wrap">
-    {#each ACC as a}<button class="dot" class:on={app.accent === a} style:background={ACCENTS[a][0]} onclick={() => app.setAccent(a)} title={t('accent_' + a)} aria-label={t('accent_' + a)}></button>{/each}
-  </div>
-  <p class="bold small">{t('settings_language')}</p>
-  <div class="row wrap">
-    {#each LANGS as l}<button class="chip" class:on={lang === l} onclick={() => setLang(l as Lang)}>{({ es: 'Español', en: 'English', ca: 'Català' })[l]}</button>{/each}
-  </div>
-</div>
-
-<div class="section-label">{t('backup_title')}</div>
 <div class="card box">
   <button class="opt" onclick={exportJson}><div class="bold">{t('backup_export')}</div><div class="muted small">{t('backup_export_sub')}</div></button>
   <button class="opt" onclick={() => fileInput.click()}><div class="bold">{t('backup_import')}</div><div class="muted small">{t('backup_import_sub')}</div></button>
@@ -149,24 +190,24 @@
   <p class="muted tiny">{t('web_backup_note', app.library.favorites.length, app.library.folders.length, app.library.imported.length)}</p>
 </div>
 
-<div class="section-label">{t('relays_app')}</div>
+  {:else if sec === 'updates'}
+    <div class="card box">
+      <p class="bold">{t('version', VERSION)}</p>
+      <p class="muted small">{t('upd_web_auto')}</p>
+      <a class="btn" href="https://github.com/oluengo/wavestr/blob/main/CHANGELOG.md" target="_blank" rel="noopener">{t('about_news')} ↗</a>
+    </div>
+  {:else if sec === 'privacy'}
+    <div class="card box">
+      <p class="bold">{t('priv_title')}</p>
+      {#each ['priv_relays', 'priv_radiobrowser', 'priv_stations', 'priv_wallet'] as k}<p class="small">• {t(k)}</p>{/each}
+      <p class="muted tiny">{t('priv_none')}</p>
+    </div>
+  {:else if sec === 'about'}
 <div class="card box">
-  <p class="muted small">{t('relays_app_sub')}</p>
-  <textarea class="field mono" rows="4" bind:value={relays}></textarea>
-  <div class="row"><button class="btn" onclick={saveRelays}>{t('save')}</button>
-    <button class="btn text" onclick={() => { setAppRelays(null); relays = BUILTIN_RELAYS.join('\n') }}>{t('relays_restore')}</button></div>
-</div>
-
-{#if install}
-  <div class="section-label">{t('web_install_title')}</div>
-  <div class="card box"><p class="muted small">{t('web_install_sub')}</p><button class="btn primary" onclick={install}>{t('web_install')}</button></div>
-{/if}
-
-<div class="section-label">{t('settings_about')}</div>
-<div class="card box">
-  <p class="bold">Wavestr · web</p>
+  <p class="bold">Wavestr · web <span class="muted small">{t('version', VERSION)}</span></p>
   <p class="muted small">{t('web_about')}</p>
   <div class="row wrap">
+    <a class="btn" href="https://github.com/oluengo/wavestr/blob/main/CHANGELOG.md" target="_blank" rel="noopener">{t('about_news')}</a>
     <a class="btn" href="https://github.com/oluengo/wavestr#readme" target="_blank" rel="noopener">{t('about_source')}</a>
     <a class="btn" href="https://github.com/oluengo/wavestr/releases" target="_blank" rel="noopener">{t('web_get_apps')}</a>
     <a class="btn" href="https://github.com/oluengo/wavestr/issues" target="_blank" rel="noopener">{t('about_bug')}</a>
@@ -184,6 +225,9 @@
   <p class="muted tiny">{t('about_ai')}</p>
 </div>
 
+  {/if}
+{/if}
+
 {#if bunkerOpen}
   <Modal title={t('login_bunker')} onclose={() => !bunkerBusy && (bunkerOpen = false)}>
     <p class="small">{t('bunker_explain')}</p>
@@ -200,6 +244,10 @@
 
 <style>
   h1 { font-size: 24px; letter-spacing: -.02em; }
+  .head h1 { margin: 0; }
+  .idx { padding: 6px; margin-bottom: 12px; display: flex; flex-direction: column; }
+  .idx.hl { border: 1.5px solid var(--accent); }
+  .idx .opt { width: 100%; align-items: center; }
   .box { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   hr { border: 0; border-top: 1px solid var(--line); }
   .wrap { flex-wrap: wrap; }

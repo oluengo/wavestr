@@ -203,10 +203,10 @@ fun SectionLabel(text: String) {
 }
 
 @Composable
-fun Group(content: @Composable ColumnScope.() -> Unit) {
+fun Group(highlight: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
-            .border(1.dp, Rs.colors.line, RoundedCornerShape(14.dp)).padding(14.dp),
+            .border(if (highlight) 1.5.dp else 1.dp, if (highlight) MaterialTheme.colorScheme.primary else Rs.colors.line, RoundedCornerShape(14.dp)).padding(14.dp),
         content = content,
     )
 }

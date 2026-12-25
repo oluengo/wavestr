@@ -113,6 +113,7 @@ fun WavestrDesktop(c: DesktopContainer) {
                 val ps by c.player.state.collectAsState()
 
                 IncomingShareHost(c)
+                UpdatesAskDialog(c)
                 ReminderHost(c, onOpenPlayer = { if (layout != Layout.EXPANDED) playerOpen = true })
                 CompositionLocalProvider(LocalNav provides nav) {
                     Row(Modifier.fillMaxSize()) {
@@ -131,6 +132,7 @@ fun WavestrDesktop(c: DesktopContainer) {
                         }
                         Column(Modifier.weight(1f).fillMaxHeight()) {
                             if (!ps.available) VlcMissing()
+                            UpdateStrip(c)
                             Box(Modifier.weight(1f).fillMaxWidth()) {
                                 if (playerOpen) PlayerPanel(c, onClose = { playerOpen = false })
                                 else when (tab) {
