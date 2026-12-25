@@ -560,4 +560,7 @@
     <string name="about_news">Versió i novetats</string>
     <string name="about_news_sub">CHANGELOG a GitHub</string>
     <string name="upd_web_auto">La web s\'actualitza sola</string>
+    <!-- Bloque propio de Ajustes, plegado -->
+    <string name="own_zaps">Zaps</string>
+    <string name="own_install">Instal·la l\'app</string>
 </resources>

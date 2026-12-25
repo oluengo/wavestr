@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.clickable
@@ -75,6 +76,8 @@ import kotlinx.coroutines.launch
  * 1) lo propio de Wavestr, arriba y destacado; 2) General; 3) Nostr; 4) Actualizaciones;
  * 5) Privacidad; 6) Acerca de. Cada bloque abre su pantalla.
  */
+private const val OWN_OPEN_KEY = "settings_own_open"
+
 private enum class Section(@StringRes val title: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
     PLAYBACK(R.string.settings_playback, Icons.Outlined.PlayCircle),
     WALLET(R.string.wallet_title, Icons.Outlined.Bolt),
@@ -113,6 +116,8 @@ private fun SettingsIndex(c: AppContainer, onOpenMe: () -> Unit, onOpen: (Sectio
     val langLabel = when (AppLanguage.current()) { "ca" -> "Català"; "es" -> "Español"; "en" -> "English"; else -> stringResource(R.string.lang_system) }
 
     val updatesOn by c.updates.manager.enabled.collectAsStateWithLifecycle()
+    val uiStore = remember { io.github.oluengo.wavestr.data.PrefsStore(c.appContext, "ui") }
+    var ownOpen by remember { mutableStateOf(uiStore.get(OWN_OPEN_KEY) == "1") }
     fun summary(sec: Section): String = when (sec) {
         Section.PLAYBACK -> c.appContext.getString(R.string.sum_buffer, bufferText(c, s.bufferMode))
         Section.WALLET -> w.connection?.let { it.label + " · " + c.appContext.getString(R.string.sum_wallet, fmt.format(w.spentThisMonth), fmt.format(w.budgetSats)) }
@@ -138,7 +143,25 @@ private fun SettingsIndex(c: AppContainer, onOpenMe: () -> Unit, onOpen: (Sectio
                 listOf(Section.ABOUT),
             ).forEachIndexed { bi, block ->
                 Group(highlight = bi == 0) {
-                    block.forEachIndexed { i, sec ->
+                    // El bloque propio sale plegado («▸ Wavestr · Reproducción · Zaps»); se recuerda si se deja abierto.
+                    if (bi == 0) {
+                        Row(
+                            Modifier.fillMaxWidth().clickable { ownOpen = !ownOpen; uiStore.put(OWN_OPEN_KEY, if (ownOpen) "1" else null) }.padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                if (ownOpen) "▾" else "▸", color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.width(18.dp),
+                            )
+                            Text(
+                                (listOf("Wavestr") + listOf(R.string.settings_playback, R.string.own_zaps).map { stringResource(it) }).joinToString(" · "),
+                                fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                        }
+                        if (ownOpen) HorizontalDivider(color = Rs.colors.line)
+                    }
+                    if (bi != 0 || ownOpen) block.forEachIndexed { i, sec ->
                         if (i > 0) HorizontalDivider(color = Rs.colors.line)
                         Row(
                             Modifier.fillMaxWidth().clickable { onOpen(sec) }.padding(vertical = 10.dp),

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -85,6 +86,8 @@ fun SettingsScreen(c: DesktopContainer) {
     val s by c.settings.flow.collectAsState()
     var open by remember { mutableStateOf<Block?>(null) }
     val updatesOn by c.updates.enabled.collectAsState()
+    val uiStore = remember { io.github.oluengo.wavestr.desktop.FileStore(java.io.File(io.github.oluengo.wavestr.desktop.AppInfo.dataDir, "ui.properties")) }
+    var ownOpen by remember { mutableStateOf(uiStore.get("settings_own_open") == "1") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         val sec = open
         if (sec == null) {
@@ -112,7 +115,21 @@ fun SettingsScreen(c: DesktopContainer) {
                     ).forEachIndexed { bi, block ->
                         Box(Modifier.padding(top = if (bi == 0) 8.dp else 12.dp)) {
                             Group(highlight = bi == 0) {
-                                block.forEachIndexed { i, b ->
+                                // El bloque propio sale plegado; se recuerda si se deja abierto.
+                                if (bi == 0) {
+                                    Row(
+                                        Modifier.fillMaxWidth().clickable { ownOpen = !ownOpen; uiStore.put("settings_own_open", if (ownOpen) "1" else null) }.padding(vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(if (ownOpen) "▾" else "▸", color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(18.dp))
+                                        Text(
+                                            listOf("Wavestr", t("settings_playback"), t("own_zaps"), t("desk_window")).joinToString(" · "),
+                                            fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary, maxLines = 1,
+                                        )
+                                    }
+                                    if (ownOpen) HorizontalDivider(color = Rs.colors.line, modifier = Modifier.padding(vertical = 6.dp))
+                                }
+                                if (bi != 0 || ownOpen) block.forEachIndexed { i, b ->
                                     if (i > 0) HorizontalDivider(color = Rs.colors.line, modifier = Modifier.padding(vertical = 6.dp))
                                     Row(Modifier.fillMaxWidth().clickable { open = b }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Column(Modifier.weight(1f)) {

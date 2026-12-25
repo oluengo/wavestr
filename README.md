@@ -15,10 +15,10 @@
 
 **Wavestr** brings together radio stations from all over the world and live streams from the people you follow on Nostr, with the same favourites and the same player. For Android, in the browser (PWA) and, in beta, on desktop. Free, no ads. In Catalan, Spanish and English.
 
-## What's new in 0.16.0
+## What's new in 0.16.1
 
-- **Optional new-version notice** (off by default): at most once a day, when you open the app, it checks GitHub and tells you if there's a new version. It never downloads anything and sends none of your data.
-- **Settings reorganised** in the same order as the other apps: Wavestr's own settings first, then General, Nostr, Updates, Privacy and About.
+- **Settings:** Wavestr's own block at the top starts folded, with a line saying what's inside; tap to open, and it remembers if you left it open.
+- From 0.16.0: an **optional new-version notice** (off by default; at most once a day, when you open the app, it checks GitHub — it never downloads anything and sends none of your data) and **settings in the same order as the other apps**.
 
 Earlier versions: [Changelog](CHANGELOG.md) · [Releases](https://github.com/oluengo/wavestr/releases)
 

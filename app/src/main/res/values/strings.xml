@@ -561,4 +561,7 @@
     <string name="about_news">Version and what\'s new</string>
     <string name="about_news_sub">CHANGELOG on GitHub</string>
     <string name="upd_web_auto">The web updates itself</string>
+    <!-- Bloque propio de Ajustes, plegado -->
+    <string name="own_zaps">Zaps</string>
+    <string name="own_install">Install app</string>
 </resources>

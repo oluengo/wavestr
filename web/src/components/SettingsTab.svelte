@@ -65,6 +65,11 @@
   const BLOCKS: Sec[][] = [['wallet', 'install'], ['general'], ['nostr'], ['updates'], ['privacy'], ['about']]
   const TITLES: Record<Sec, string> = { wallet: 'wallet_title', install: 'web_install_title', general: 'set_general', nostr: 'set_nostr', updates: 'upd_title', privacy: 'set_privacy', about: 'settings_about' }
   let sec = $state<Sec | null>(null)
+  let ownOpen = $state((() => { try { return localStorage.getItem('wavestr.settingsOwnOpen') === '1' } catch { return false } })())
+  function toggleOwn() {
+    ownOpen = !ownOpen
+    try { ownOpen ? localStorage.setItem('wavestr.settingsOwnOpen', '1') : localStorage.removeItem('wavestr.settingsOwnOpen') } catch {}
+  }
   function summary(b: Sec): string {
     switch (b) {
       case 'wallet': return app.wallet ? (app.wallet.lud16 || 'NWC') : t('wallet_none')
@@ -82,12 +87,18 @@
   <h1>{t('tab_settings')}</h1>
   {#each BLOCKS as block, bi}
     <div class="card idx" class:hl={bi === 0}>
-      {#each block.filter(b => b !== 'install' || install) as b}
+      {#if bi === 0}
+        <!-- El bloque propio sale plegado; se recuerda si se deja abierto. -->
+        <button class="opt row own" aria-expanded={ownOpen} onclick={toggleOwn}>
+          <span class="tri">{ownOpen ? '▾' : '▸'}</span><span class="bold grow">{['Wavestr', t('own_zaps'), ...(install ? [t('own_install')] : [])].join(' · ')}</span>
+        </button>
+      {/if}
+      {#if bi !== 0 || ownOpen}{#each block.filter(b => b !== 'install' || install) as b}
         <button class="opt row" onclick={() => (sec = b)}>
           <div class="grow"><div class="bold">{t(TITLES[b])}</div><div class="muted small">{summary(b)}</div></div>
           <span class="muted">›</span>
         </button>
-      {/each}
+      {/each}{/if}
     </div>
   {/each}
 {:else}
@@ -248,6 +259,8 @@
   .idx { padding: 6px; margin-bottom: 12px; display: flex; flex-direction: column; }
   .idx.hl { border: 1.5px solid var(--accent); }
   .idx .opt { width: 100%; align-items: center; }
+  .idx .own { color: var(--accent); gap: 6px; }
+  .idx .own .tri { width: 14px; }
   .box { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   hr { border: 0; border-top: 1px solid var(--line); }
   .wrap { flex-wrap: wrap; }

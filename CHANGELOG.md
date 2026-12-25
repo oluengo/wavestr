@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.16.1]
+
+- **Settings:** Wavestr's own block at the top now starts folded, with one line saying what's inside ("▸ Wavestr · Playback · Zaps"; on desktop also Window, on the web Zaps and Install app). Tap it to open; Wavestr remembers if you left it open (on each device).
+
 ## [0.16.0]
 
 - **New-version notice (optional, off by default):** Settings › Updates has "Notify me of new versions" (Yes/No). With Yes, Wavestr checks GitHub (api.github.com) at most once a day, when you open it — never in the background, and it sends none of your data. On Android it shows a notification ("Wavestr X available"), once per version, that opens the release page; it doesn't download or install anything. On desktop it shows a strip inside the app. "Check now" works even with No. Stable checks stable releases; the beta checks the beta.
