@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- **Stream page (/live/):** checks the id and signature of each event and that it is the one asked for (author, kind and "d"); anything else is dropped.
+- **Web wallet (NWC):** new option "Remember in this browser" (Yes / No). With No, the connection only lasts while the tab is open. It's better to create the connection in your wallet with a low spending limit.
+- **Android backups:** the wallet connection (NWC) and the remote signer (bunker) are left out of Android's cloud backups and device transfers.
+- **Web:** Content Security Policy (only its own scripts), letting through radios, HLS, images, relays and zaps.
 - **Security (Android and desktop):** every event from the relays is checked (id and signature) and anything that doesn't validate is dropped: profiles, follows, relays, chat and zaps.
 - **Zaps:** a zap receipt only counts if it is signed by the Lightning server of whoever is paid (its `nostrPubkey`); if that can't be known, it isn't added. Same on the web.
 - **Web zaps:** if the wallet doesn't answer in time, it now says to check in your wallet whether it was paid before trying again.

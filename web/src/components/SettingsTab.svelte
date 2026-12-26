@@ -125,6 +125,12 @@
     </div>
     <p class="muted tiny">{t('web_wallet_security')}</p>
   {/if}
+  <p class="bold small">{t('web_wallet_remember')}</p>
+  <div class="row wrap">
+    <button class="chip" class:on={app.nwcRemember} onclick={() => app.setNwcRemember(true)}>{t('upd_yes')}</button>
+    <button class="chip" class:on={!app.nwcRemember} onclick={() => app.setNwcRemember(false)}>{t('upd_no')}</button>
+  </div>
+  <p class="muted tiny">{t(app.nwcRemember ? 'web_wallet_remember_yes' : 'web_wallet_remember_no')} {t('web_wallet_low_limit')}</p>
   {#if nwcMsg}<p class="small">{nwcMsg}</p>{/if}
 </div>
 

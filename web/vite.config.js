@@ -28,10 +28,35 @@ function swManifest() {
   }
 }
 
+// CSP (WAV-011), como la de Mimamori: solo scripts propios. Se deja pasar lo que la app necesita de fuera:
+// radios y directos (https y HLS por blob:), imágenes (logos, carátulas, perfiles), relays (wss:) y LNURL/NWC (https:).
+// Solo en la compilación: el servidor de desarrollo de Vite necesita scripts en línea.
+export const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' https: data: blob:",
+  "media-src 'self' https: blob:",
+  "connect-src 'self' https: wss:",
+  "font-src 'self' data:",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ')
+function csp() {
+  return {
+    name: 'wavestr-csp',
+    apply: 'build',
+    transformIndexHtml: html => html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n  <meta http-equiv="Content-Security-Policy" content="${CSP}" />`),
+  }
+}
+
 // Se publica en https://oluengo.github.io/wavestr/app/ (GitHub Pages del repo).
 export default defineConfig({
   base: './',
-  plugins: [svelte(), swManifest()],
+  plugins: [svelte(), swManifest(), csp()],
   define: { __WAVESTR_VERSION__: JSON.stringify(version) },
   build: { outDir: 'dist', assetsDir: 'assets', sourcemap: false, target: 'es2022' },
 })

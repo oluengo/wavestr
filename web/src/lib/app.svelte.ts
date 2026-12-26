@@ -8,6 +8,8 @@ import { FAV_KEYS, forgetFavSync, syncFavorites, type FavStore } from './favsync
 
 const load = <T>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch { return d } }
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+const sessionLoad = (k: string): string | null => { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : null } catch { return null } }
+const sessionSave = (k: string, v: unknown) => { try { sessionStorage.setItem(k, JSON.stringify(v)) } catch {} }
 /** Lo guardado de la sincronización de favoritos, tal cual (texto). */
 const favStore: FavStore = {
   get: k => { try { return localStorage.getItem(k) } catch { return null } },
@@ -28,7 +30,9 @@ class App {
   favSync = $state<boolean>(load('wavestr.favsync', false))
   syncStatus = $state<'off' | 'working' | 'done' | 'failed' | 'no_signer' | 'too_big'>('off')
   lastSync = $state<number>(load('wavestr.favsync.last', 0))
-  nwc = $state<string | null>(load('wavestr.nwc', null))
+  // Cartera NWC: «Recordar en este navegador» (localStorage) o solo esta pestaña (sessionStorage). WAV-011.
+  nwcRemember = $state<boolean>(load('wavestr.nwc.remember', load<string | null>('wavestr.nwc', null) != null))
+  nwc = $state<string | null>(load('wavestr.nwc', null) ?? sessionLoad('wavestr.nwc'))
   budget = $state<number>(load('wavestr.budget', 10_000))
   spent = $state<{ month: string; sats: number }>(load('wavestr.spent', { month: '', sats: 0 }))
   defaultZap = $state<number>(load('wavestr.defaultzap', 100))
@@ -71,7 +75,12 @@ class App {
   }
 
   // ---- Cartera ----
-  setNwc(uri: string | null) { this.nwc = uri; save('wavestr.nwc', uri) }
+  setNwc(uri: string | null) {
+    this.nwc = uri
+    try { localStorage.removeItem('wavestr.nwc'); sessionStorage.removeItem('wavestr.nwc') } catch {}
+    if (uri) { if (this.nwcRemember) save('wavestr.nwc', uri); else sessionSave('wavestr.nwc', uri) }
+  }
+  setNwcRemember(v: boolean) { this.nwcRemember = v; save('wavestr.nwc.remember', v); this.setNwc(this.nwc) }
   setBudget(n: number) { this.budget = n; save('wavestr.budget', n) }
   setDefaultZap(n: number) { this.defaultZap = n; save('wavestr.defaultzap', n) }
   addSpent(sats: number) { this.spent = { month: month(), sats: this.spentThisMonth + sats }; save('wavestr.spent', this.spent) }

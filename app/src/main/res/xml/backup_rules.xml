@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copias de Android hasta la 11: nunca la cartera (NWC) ni el firmante remoto (bunker). -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="wallet.xml" />
+    <exclude domain="sharedpref" path="bunker.xml" />
+</full-backup-content>

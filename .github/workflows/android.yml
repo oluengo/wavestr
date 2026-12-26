@@ -58,10 +58,13 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Check translations (ca/es/en)
         run: python3 scripts/check_strings.py
+
+      - name: Check Android backup rules (no wallet or bunker)
+        run: python3 scripts/check_backup_rules.py
 
       - name: Unit tests
         run: ./gradlew :core:test testDebugUnitTest --stacktrace
@@ -169,7 +172,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Start on the emulator (Android 14)
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           arch: x86_64
@@ -202,6 +205,8 @@ jobs:
           pip install --quiet playwright==1.63.0
           python3 -m playwright install --with-deps chromium
           python3 web/tests/sw_offline.py web/dist
+          python3 web/tests/live_page.py site
+          python3 web/tests/csp.py web/dist
 
   desktop:
     name: Desktop (${{ matrix.os }})
@@ -228,7 +233,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Version
         id: v

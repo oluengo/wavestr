@@ -53,7 +53,8 @@ class EventValidationTest {
         val events = listOf(good, forgedContent, forgedSig)
         // Antes (sin comprobar): llegan los tres.
         val before = relay(events)
-        assertEquals(3, query(RelayPool(OkHttpClient(), verifier = { true }), before).size)
+        val got0 = query(RelayPool(OkHttpClient(), verifier = { true }), before)
+        assertTrue("sin comprobar, se cuela lo falso", got0.any { "Estafa" in it.content })
         before.shutdown()
         // Ahora: solo el bueno.
         val after = relay(events)

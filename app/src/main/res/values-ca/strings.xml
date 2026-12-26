@@ -584,4 +584,9 @@
     <string name="priv_perms">Permisos</string>
     <string name="priv_perm_notify">Notificacions: només es demanen en activar l\'avís de versions noves (o en posar un recordatori).</string>
     <string name="priv_perm_install">«Instal·lar aplicacions desconegudes»: només es demana en prémer «Actualitza», per actualitzar Wavestr des de GitHub. Android sempre demana confirmació; mai no s\'instal·la sola.</string>
+    <!-- WAV-011: cartera NWC en la web, recordar o no -->
+    <string name="web_wallet_remember">Recorda-la en aquest navegador</string>
+    <string name="web_wallet_remember_yes">La connexió queda desada en aquest navegador fins que la desconnectis.</string>
+    <string name="web_wallet_remember_no">La connexió només dura mentre aquesta pestanya estigui oberta.</string>
+    <string name="web_wallet_low_limit">Millor crea-la a la cartera amb un límit de despesa baix.</string>
 </resources>

@@ -48,6 +48,7 @@
   <header><img src="../icon.svg" alt=""><b>Wavestr</b></header>
   <main id="app"><p class="muted">Loading the stream…</p></main>
 </div>
+<script src="verify.js"></script>
 <script>
 // Page of a Nostr live stream (NIP-53, kind 30311). The naddr of the event goes after the #.
 const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://purplepag.es'];
@@ -89,12 +90,21 @@ function naddr(code) {
   }
   return o.pubkey && o.kind && o.d != null ? o : null;
 }
-/** Newest event matching the filter, from several relays at once (gives up after 6 s). */
+/** Is it what we asked for? Right kind, author and "d", with a valid id and signature. Anything else is dropped. */
+function matches(e, filter) {
+  if (!e || typeof e !== 'object') return false;
+  if (filter.kinds && !filter.kinds.includes(e.kind)) return false;
+  if (filter.authors && !filter.authors.includes(e.pubkey)) return false;
+  if (filter['#d'] && !(e.tags || []).some(t => t[0] === 'd' && filter['#d'].includes(t[1]))) return false;
+  return true;
+}
+/** Newest valid event matching the filter, from several relays at once (gives up after 6 s). */
 function query(relays, filter) {
   return new Promise(resolve => {
-    let best = null, left = relays.length;
-    const done = () => { if (--left <= 0) resolve(best); };
-    const timer = setTimeout(() => resolve(best), 6000);
+    let best = null, left = relays.length, pending = Promise.resolve();
+    const finish = () => pending.then(() => resolve(best));
+    const done = () => { if (--left <= 0) finish(); };
+    const timer = setTimeout(finish, 6000);
     for (const url of relays) {
       let ws; try { ws = new WebSocket(url); } catch { done(); continue; }
       const id = 'w' + Math.random().toString(36).slice(2, 8);
@@ -102,7 +112,10 @@ function query(relays, filter) {
       ws.onopen = () => ws.send(JSON.stringify(['REQ', id, filter]));
       ws.onmessage = m => {
         let msg; try { msg = JSON.parse(m.data); } catch { return; }
-        if (msg[0] === 'EVENT' && msg[1] === id && (!best || msg[2].created_at > best.created_at)) best = msg[2];
+        if (msg[0] === 'EVENT' && msg[1] === id && matches(msg[2], filter)) {
+          const e = msg[2];
+          pending = pending.then(async () => { if ((!best || e.created_at > best.created_at) && await window.verifyEvent(e)) best = e; });
+        }
         if (msg[0] === 'EOSE' && msg[1] === id) stop();
       };
       ws.onerror = stop;

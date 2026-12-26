@@ -585,4 +585,9 @@
     <string name="priv_perms">Permissions</string>
     <string name="priv_perm_notify">Notifications: only asked when you turn on the new-version notice (or set a reminder).</string>
     <string name="priv_perm_install">«Install unknown apps»: only asked when you tap «Update», to update Wavestr from GitHub. Android always asks you to confirm; it never installs by itself.</string>
+    <!-- WAV-011: cartera NWC en la web, recordar o no -->
+    <string name="web_wallet_remember">Remember in this browser</string>
+    <string name="web_wallet_remember_yes">The connection stays saved in this browser until you disconnect it.</string>
+    <string name="web_wallet_remember_no">The connection only lasts while this tab is open.</string>
+    <string name="web_wallet_low_limit">Better to create it in your wallet with a low spending limit.</string>
 </resources>
