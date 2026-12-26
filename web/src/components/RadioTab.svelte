@@ -21,9 +21,12 @@
   let failed = $state(false)
   let timer: number | undefined
 
+  // Solo cuenta la última petición: las respuestas de búsquedas anteriores que lleguen tarde se ignoran (WAV-009).
+  let seq = 0
   async function load(f: () => Promise<Station[]>) {
+    const my = ++seq
     loading = true; failed = false
-    try { list = await f() } catch { failed = true; list = [] } finally { loading = false }
+    try { const r = await f(); if (my === seq) list = r } catch { if (my === seq) { failed = true; list = [] } } finally { if (my === seq) loading = false }
   }
   $effect(() => {
     const m = mode, c = country, tg = tag

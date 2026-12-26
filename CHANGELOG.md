@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Web:** two open tabs no longer overwrite each other's favourites; a slow old search no longer replaces the latest results; the country for "Near you" comes from the device language (e.g. Japanese → Japan); the ⋮ buttons and the volume control have accessible names; the small player's play button works with the keyboard.
+- **Landing:** the release date is no longer an empty link while it loads or if GitHub doesn't answer, and the screenshots can be browsed with the keyboard.
 - **Stream page (/live/):** checks the id and signature of each event and that it is the one asked for (author, kind and "d"); anything else is dropped.
 - **Web wallet (NWC):** new option "Remember in this browser" (Yes / No). With No, the connection only lasts while the tab is open. It's better to create the connection in your wallet with a low spending limit.
 - **Android backups:** the wallet connection (NWC) and the remote signer (bunker) are left out of Android's cloud backups and device transfers.

@@ -96,9 +96,13 @@ export const radio = {
 }
 
 /** País por defecto a partir del idioma del navegador (es-ES → ES). */
-export function guessCountry(): string {
-  const parts = (navigator.language || '').split('-')
-  return (parts[1] || (parts[0] === 'ca' ? 'ES' : parts[0] === 'en' ? 'GB' : parts[0] || 'ES')).toUpperCase()
+/** País del dispositivo por su idioma (p. ej. «es» → ES, «ca» → ES, «pt-BR» → BR). Sin ubicación. */
+export function guessCountry(lang: string = (typeof navigator !== 'undefined' && navigator.language) || ''): string {
+  try {
+    const r = new Intl.Locale(lang || 'es').maximize().region
+    if (r && /^[A-Z]{2}$/.test(r)) return r
+  } catch {}
+  return 'ES'
 }
 
 /** Lista M3U o PLS → emisoras importadas (con todas las URLs). */

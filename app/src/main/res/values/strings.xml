@@ -590,4 +590,6 @@
     <string name="web_wallet_remember_yes">The connection stays saved in this browser until you disconnect it.</string>
     <string name="web_wallet_remember_no">The connection only lasts while this tab is open.</string>
     <string name="web_wallet_low_limit">Better to create it in your wallet with a low spending limit.</string>
+    <!-- WAV-009: nombre accesible del control de volumen (web) -->
+    <string name="web_volume">Volume</string>
 </resources>

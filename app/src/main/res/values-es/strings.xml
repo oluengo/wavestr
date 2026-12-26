@@ -589,4 +589,6 @@
     <string name="web_wallet_remember_yes">La conexión queda guardada en este navegador hasta que la desconectes.</string>
     <string name="web_wallet_remember_no">La conexión solo dura mientras esta pestaña esté abierta.</string>
     <string name="web_wallet_low_limit">Mejor créala en tu cartera con un límite de gasto bajo.</string>
+    <!-- WAV-009: nombre accesible del control de volumen (web) -->
+    <string name="web_volume">Volumen</string>
 </resources>

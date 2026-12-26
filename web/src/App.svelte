@@ -127,14 +127,17 @@
 
 {#if !wide}
   {#if player.now && !sheet}
-    <button class="mini row" onclick={() => (sheet = true)}>
-      <Art src={player.now.artwork} id={player.now.id} title={player.now.title} size={40} />
-      <div class="grow" style="text-align:left">
-        <div class="bold ellipsis">{player.now.title}</div>
-        <div class="muted small ellipsis">{player.now.subtitle}</div>
-      </div>
-      <span class="icon-btn" role="button" tabindex="0" onclick={e => { e.stopPropagation(); player.toggle() }} onkeydown={() => {}}><Icon name={player.playing ? 'pause' : 'play'} /></span>
-    </button>
+    <!-- Dos botones hermanos (abrir y play/pausa), no uno dentro de otro: así funcionan con teclado (WAV-009). -->
+    <div class="mini row">
+      <button class="open row grow" onclick={() => (sheet = true)}>
+        <Art src={player.now.artwork} id={player.now.id} title={player.now.title} size={40} />
+        <div class="grow" style="text-align:left">
+          <div class="bold ellipsis">{player.now.title}</div>
+          <div class="muted small ellipsis">{player.now.subtitle}</div>
+        </div>
+      </button>
+      <button class="icon-btn" onclick={() => player.toggle()} aria-label={t(player.playing ? 'pause' : 'play')}><Icon name={player.playing ? 'pause' : 'play'} /></button>
+    </div>
   {/if}
   <nav class="bottom row">
     {#each TABS as [id, icon, label]}
@@ -164,6 +167,7 @@
   .bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
   .tab.on { color: var(--accent); }
+  .mini .open { gap: 10px; min-width: 0; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
   .mini { position: fixed; left: 8px; right: 8px; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 21; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px; gap: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
   .sheet { position: fixed; inset: 0; z-index: 30; background: var(--surface); padding-top: env(safe-area-inset-top); }
 </style>

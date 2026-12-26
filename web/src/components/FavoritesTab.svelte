@@ -80,7 +80,7 @@
   <button class="icon-btn" title={t(current ? 'share_folder' : 'share_all')} disabled={!L.favorites.length}
     onclick={() => (sharing = current ? ofFolder(L, current) : ofAll(L, t('tab_favorites')))}><Icon name="share" /></button>
   <Menu>
-    {#snippet trigger(toggle)}<button class="icon-btn" onclick={toggle}><Icon name="more" /></button>{/snippet}
+    {#snippet trigger(toggle)}<button class="icon-btn" onclick={toggle} aria-label={t('fav_folder_options', t('tab_favorites'))} aria-haspopup="menu"><Icon name="more" /></button>{/snippet}
     {#snippet children(close)}
       <button class="item" onclick={() => { importing = true; close() }}><Icon name="link" size={18} />{t('desk_import_link')}</button>
       <button class="item" onclick={() => { fileInput.click(); close() }}><Icon name="upload" size={18} />{t('web_import_playlist')}</button>
@@ -111,7 +111,7 @@
           <div class="grow"><div class="bold ellipsis">{f.name}</div><div class="muted tiny">{n ? plural('fav_count', n, n) : t('fav_empty_short')}</div></div>
         </button>
         <Menu>
-          {#snippet trigger(toggle)}<button class="icon-btn" onclick={toggle}><Icon name="more" size={20} /></button>{/snippet}
+          {#snippet trigger(toggle)}<button class="icon-btn" onclick={toggle} aria-label={t('fav_folder_options', f.name)} aria-haspopup="menu"><Icon name="more" size={20} /></button>{/snippet}
           {#snippet children(close)}
             <button class="item" onclick={() => { naming = { folder: f }; name = f.name; close() }}>{t('web_rename')}</button>
             <button class="item" onclick={() => { sharing = ofFolder(L, f.id); close() }}>{t('share_folder')}</button>
@@ -137,7 +137,7 @@
           </div>
         </button>
         <Menu>
-          {#snippet trigger(toggle)}<button class="icon-btn" onclick={toggle}><Icon name="more" size={20} /></button>{/snippet}
+          {#snippet trigger(toggle)}<button class="icon-btn" onclick={toggle} aria-label={t('fav_item_options', i.title)} aria-haspopup="menu"><Icon name="more" size={20} /></button>{/snippet}
           {#snippet children(close)}
             <button class="item" onclick={() => { moving = i; close() }}>{t('fav_move_to')}</button>
             <button class="item" onclick={() => { sharing = ofItem(i); close() }}>{t('share')}</button>

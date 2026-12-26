@@ -116,7 +116,7 @@
       </div>
       <div class="row vol">
         <Icon name="volume" size={18} />
-        <input type="range" min="0" max="1" step="0.01" value={player.volume} oninput={e => player.setVolume(Number((e.target as HTMLInputElement).value))} class="grow" />
+        <input type="range" min="0" max="1" step="0.01" value={player.volume} aria-label={t('web_volume')} oninput={e => player.setVolume(Number((e.target as HTMLInputElement).value))} class="grow" />
       </div>
       <div class="row chips">
         <Menu align="left">

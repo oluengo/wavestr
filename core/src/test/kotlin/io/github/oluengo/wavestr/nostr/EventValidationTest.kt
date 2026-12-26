@@ -55,11 +55,11 @@ class EventValidationTest {
         val before = relay(events)
         val got0 = query(RelayPool(OkHttpClient(), verifier = { true }), before)
         assertTrue("sin comprobar, se cuela lo falso", got0.any { "Estafa" in it.content })
-        before.shutdown()
+        runCatching { before.shutdown() }
         // Ahora: solo el bueno.
         val after = relay(events)
         val got = query(RelayPool(OkHttpClient()), after)
-        after.shutdown()
+        runCatching { after.shutdown() }
         assertEquals(listOf(good.id), got.map { it.id })
         assertEquals(good.content, got.single().content)
     }

@@ -153,6 +153,14 @@ class App {
   private done() { this.syncStatus = 'done'; this.lastSync = Date.now(); save('wavestr.favsync.last', this.lastSync) }
 
   async streamFor(address: string) { return stream(address, this.pubkey) }
+
+  /** Otra pestaña ha guardado la biblioteca o los recordatorios: se toman aquí también, para no pisarlos (WAV-009). */
+  fromOtherTab(key: string | null, value: string | null) {
+    try {
+      if (key === 'wavestr.library') this.library = libraryFromJson(value ? JSON.parse(value) : null)
+      else if (key === 'wavestr.reminders') this.reminders = value ? JSON.parse(value) : []
+    } catch {}
+  }
 }
 
 const D_TAG = 'wavestr/favorites'
@@ -163,4 +171,5 @@ async function hash(l: Library): Promise<string> {
 }
 
 export const app = new App()
+if (typeof window !== 'undefined') window.addEventListener('storage', e => app.fromOtherTab(e.key, e.newValue))
 export { emptyLibrary }

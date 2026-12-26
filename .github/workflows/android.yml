@@ -207,6 +207,7 @@ jobs:
           python3 web/tests/sw_offline.py web/dist
           python3 web/tests/live_page.py site
           python3 web/tests/csp.py web/dist
+          python3 web/tests/web_minor.py web/dist site
 
   desktop:
     name: Desktop (${{ matrix.os }})

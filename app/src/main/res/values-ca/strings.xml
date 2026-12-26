@@ -589,4 +589,6 @@
     <string name="web_wallet_remember_yes">La connexió queda desada en aquest navegador fins que la desconnectis.</string>
     <string name="web_wallet_remember_no">La connexió només dura mentre aquesta pestanya estigui oberta.</string>
     <string name="web_wallet_low_limit">Millor crea-la a la cartera amb un límit de despesa baix.</string>
+    <!-- WAV-009: nombre accesible del control de volumen (web) -->
+    <string name="web_volume">Volum</string>
 </resources>

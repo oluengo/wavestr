@@ -100,6 +100,7 @@ code { font: .86em var(--mono); background: var(--accent-bg); padding: .1rem .35
 .feature li { margin-bottom: .3rem; }
 
 .gallery { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .5rem 1.25rem 1.5rem; margin: 0 -1.25rem; scrollbar-width: thin; }
+.gallery:focus-visible { outline: 2px solid var(--accent, #6D28D9); outline-offset: 4px; border-radius: 12px; }
 .gallery figure { margin: 0; flex: 0 0 auto; width: min(15rem, 62vw); scroll-snap-align: start; }
 .gallery img { border-radius: 28px; }
 .gallery figcaption { font-size: .88rem; color: var(--muted); margin-top: .6rem; text-align: center; }
@@ -229,7 +230,7 @@ footer .links a:hover { color: var(--accent); }
 		<div class="wrap">
 			<h2 data-i="shotsTitle"></h2>
 			<p class="lead" data-i="shotsLead"></p>
-			<div class="gallery" id="gallery"></div>
+			<div class="gallery" id="gallery" tabindex="0" role="region" aria-label="Screenshots (scroll with the arrow keys)"></div>
 		</div>
 	</section>
 
@@ -254,7 +255,7 @@ footer .links a:hover { color: var(--accent); }
 			</div>
 			<div class="card rel" data-repo="oluengo/wavestr">
 				<div class="rel-top">
-					<div><div class="rel-k">Latest release</div><div class="rel-v"><a id="relTag" href="https://github.com/oluengo/wavestr/releases/latest">See it on GitHub</a> <a id="relDate" href="https://github.com/oluengo/wavestr/releases/latest"></a></div></div>
+					<div><div class="rel-k">Latest release</div><div class="rel-v"><a id="relTag" href="https://github.com/oluengo/wavestr/releases/latest">See it on GitHub</a> <span id="relDate"></span></div></div>
 					<a class="btn line" id="relApk" href="https://github.com/oluengo/wavestr/releases/latest"><svg class="dlb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="relApkLabel">Download APK</span></a>
 				</div>
 				<dl class="rel-dl">
@@ -433,7 +434,13 @@ render("en");
 		.then(rel => {
 			const pick = re => (rel.assets || []).find(a => re.test(a.name));
 			if ($("relTag")) { $("relTag").textContent = rel.tag_name; $("relTag").href = rel.html_url; }
-			if ($("relDate") && rel.published_at) { $("relDate").href = rel.html_url; $("relDate").textContent = "· " + new Date(rel.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+			// The date only becomes a link once it has arrived (never an empty link while loading or if the API fails).
+			if ($("relDate") && rel.published_at) {
+				const a = document.createElement("a");
+				a.href = rel.html_url || "https://github.com/oluengo/wavestr/releases/latest";
+				a.textContent = "· " + new Date(rel.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+				$("relDate").replaceChildren(a);
+			}
 			const apk = pick(/\.apk$/i);
 			if (apk && $("relApk")) {
 				$("relApk").href = apk.browser_download_url;
