@@ -1,7 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## [0.17.0]
 
+- **If you have 0.16.x, update by hand this time. From 0.17.0 on, Wavestr updates from inside the app.**
+- **Si tienes la 0.16.x, esta vez actualiza a mano. Desde la 0.17.0, Wavestr se actualiza desde dentro de la app.**
 - **Update inside the app (Android), like Mimamori:** the new-version notice and "Check now" lead to "Update to X". Before starting, Wavestr shows what's new (link to the release), the APK size and the four steps: download from GitHub (better on Wi-Fi), check the signature, the "Install unknown apps" permission (only the first time: Android opens its settings, you turn it on and come back) and confirm in Android (your data is kept). It works even if you installed Wavestr from Zapstore or Obtainium: same APK, same signature. "Not now" / "Update", with a progress bar.
 - **Only installs if the signature matches** the installed app (and the APK's SHA-256 published by GitHub). If not: "The signature does not match. It is not installed." and the file is deleted. The APK is downloaded to the app's cache and deleted when it finishes or fails. The beta downloads betas; the stable version, stable versions. It never installs by itself: Android always asks you to confirm.
 - **Permissions:** notifications are only asked for when you turn on the notice (or set a reminder), no longer when the app starts; "Install unknown apps" only when you tap "Update". Both are explained in Settings › Privacy.
