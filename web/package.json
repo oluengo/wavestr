@@ -7,7 +7,8 @@
     "strings": "node scripts/strings.mjs",
     "dev": "npm run strings && vite",
     "build": "npm run strings && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "hls.js": "1.7.3",

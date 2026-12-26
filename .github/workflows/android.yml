@@ -180,6 +180,29 @@ jobs:
 
 
   # Desktop: Compose Desktop + VLC. Each OS builds its own installer.
+  web:
+    # Web app: build and tests (service worker offline with Usus/Tansu on the same domain, favourites merge…).
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build
+        working-directory: web
+        run: npm ci && npm run build
+      - name: Unit tests
+        working-directory: web
+        run: npm test
+      - name: Offline test (service worker)
+        run: |
+          pip install --quiet playwright==1.63.0
+          python3 -m playwright install --with-deps chromium
+          python3 web/tests/sw_offline.py web/dist
+
   desktop:
     name: Desktop (${{ matrix.os }})
     strategy:

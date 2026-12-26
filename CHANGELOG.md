@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- **Web, offline:** the web app's service worker now only removes its own old copies ("wavestr-…"), so it no longer deletes the offline copies of other apps on the same site (Usus, Tansu). It also saves the app's scripts and styles when it installs, so Wavestr opens without a connection.
+
 ## [0.17.0]
 
 - **If you have 0.16.x, update by hand this time. From 0.17.0 on, Wavestr updates from inside the app.**

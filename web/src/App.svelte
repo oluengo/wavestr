@@ -67,7 +67,7 @@
     const iv = setInterval(() => app.checkReminders(), 20_000)
     if (app.favSync && app.canSign) app.syncNow()
     const last = player.lastPlayed(); if (last && !player.now) player.now = last
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {})
+    if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('./sw.js').catch(() => {})
     return () => { window.removeEventListener('resize', r); clearInterval(iv) }
   })
 
