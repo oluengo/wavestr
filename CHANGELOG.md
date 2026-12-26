@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **Favourites on Nostr, without losing anything:** before uploading a change, Wavestr now always downloads the copy on Nostr first; if another device changed it, both are combined and the result is uploaded (before, a change on one device could overwrite what another had just added). Deletions are compared with the last synced version, so something you deleted doesn't come back. On the web, the sync data is now tied to the account and cleared when you sign out or switch account, so switching from one account to another no longer skips the other account's favourites. Same on Android, desktop and web.
 - **Web, offline:** the web app's service worker now only removes its own old copies ("wavestr-…"), so it no longer deletes the offline copies of other apps on the same site (Usus, Tansu). It also saves the app's scripts and styles when it installs, so Wavestr opens without a connection.
 
 ## [0.17.0]

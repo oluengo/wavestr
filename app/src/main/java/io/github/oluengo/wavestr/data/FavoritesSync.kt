@@ -38,10 +38,9 @@ import kotlinx.serialization.json.JsonObject
  * Favoritos en Nostr (ver docs/decisions/0008): toda la biblioteca, cifrada con NIP-44 para uno mismo,
  * en un evento reemplazable kind 30078 (NIP-78). Solo con Amber, que cifra y firma.
  *
- * - Al activar o al abrir la app: se trae la copia de Nostr. Si aquí no ha cambiado nada desde la
- *   última sincronización, se adopta tal cual (así se propagan también los borrados); si los dos lados
- *   cambiaron, se combinan sin perder nada (gana lo local en conflicto).
- * - Cada cambio local se sube a los 4 s.
+ * - Siempre se baja la copia de Nostr antes de subir (al activar, al abrir y a los 4 s de cada cambio). Si
+ *   es más nueva que la última conocida, se combina a tres bandas con la última versión sincronizada
+ *   ([FavSyncCore], común con el PC): lo borrado aquí no vuelve y no se pierde lo añadido en otro sitio.
  * - En segundo plano solo se usa Amber si dio permiso «siempre»; si no, el estado pasa a
  *   [Status.NeedsAmber] y el usuario sincroniza a mano (se abre Amber).
  */
@@ -88,7 +87,7 @@ class FavoritesSync(
                     }
                     library.ready()
                     run(acc, interactive = false)
-                    library.library.drop(1).debounce(4_000).collect { run(acc, interactive = false, pull = false) }
+                    library.library.drop(1).debounce(4_000).collect { run(acc, interactive = false) }
                 }
         }
     }
@@ -102,10 +101,10 @@ class FavoritesSync(
         }
     }
 
-    private suspend fun run(acc: Account, interactive: Boolean, pull: Boolean = true) = mutex.withLock {
+    private suspend fun run(acc: Account, interactive: Boolean) = mutex.withLock {
         _state.update { it.copy(status = Status.Working) }
         val status = try {
-            sync(acc, interactive, pull)
+            sync(acc, interactive)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -114,43 +113,40 @@ class FavoritesSync(
         _state.update { State(status, prefs.getLong(K_LAST, 0)) }
     }
 
-    private suspend fun sync(acc: Account, interactive: Boolean, pull: Boolean): Status {
+    /** Lo guardado en «favsync» (antes había números guardados como Long: se leen igual). */
+    private val store = object : io.github.oluengo.wavestr.data.KeyValueStore {
+        override fun get(key: String): String? = prefs.all[key]?.toString()
+        override fun put(key: String, value: String?) { prefs.edit().remove(key).apply { if (value != null) putString(key, value) }.apply() }
+    }
+
+    private suspend fun sync(acc: Account, interactive: Boolean): Status {
         val me = acc.pubkey
         val relays = nostr.ownRelays(me)
-        val lastHash = prefs.getString(K_HASH, null)
-
-        if (pull) {
-            val remote = pool.query(relays, listOf(Filter(kinds = listOf(Kinds.APP_DATA), authors = listOf(me), tags = mapOf("d" to listOf(D_TAG)), limit = 1)))
-                .filter { it.pubkey == me && it.tag("d") == D_TAG && EventSigning.verify(it) }
-                .maxByOrNull { it.createdAt }
-            if (remote != null && remote.createdAt > prefs.getLong(K_REMOTE_AT, 0)) {
-                val plain = decrypt(acc, remote.content, interactive) ?: return Status.NeedsAmber
-                val obj = runCatching { NostrJson.parseToJsonElement(plain) as? JsonObject }.getOrNull()
-                    ?: return Status.Failed(Reason.UNREADABLE)
-                val remoteLib = Library.fromJson(obj)
-                val local = library.library.value
-                val localChanged = lastHash == null || hash(local) != lastHash
-                val next = if (localChanged) remoteLib.merge(local) else remoteLib
-                library.commit { next }
-                prefs.edit().putLong(K_REMOTE_AT, remote.createdAt).apply()
-                if (hash(next) == hash(remoteLib)) {
-                    prefs.edit().putString(K_HASH, hash(next)).putLong(K_LAST, now()).apply()
-                    return Status.Done
+        val core = FavSyncCore(
+            store,
+            object : FavSyncIO {
+                override suspend fun fetchLatest() =
+                    pool.query(relays, listOf(Filter(kinds = listOf(Kinds.APP_DATA), authors = listOf(me), tags = mapOf("d" to listOf(D_TAG)), limit = 1)))
+                        .filter { it.pubkey == me && it.tag("d") == D_TAG && EventSigning.verify(it) }
+                        .maxByOrNull { it.createdAt }
+                override suspend fun decrypt(cipher: String) = decrypt(acc, cipher, interactive)
+                override suspend fun publish(json: String): FavSyncIO.Published {
+                    val enc = encrypt(acc, json, interactive) ?: return FavSyncIO.Published.NoSigner
+                    val signed = sign(acc, EventSigning.unsigned(me, Kinds.APP_DATA, listOf(listOf("d", D_TAG)), enc), interactive)
+                        ?: return FavSyncIO.Published.NoSigner
+                    return if (pool.publish(relays, signed) == 0) FavSyncIO.Published.Offline else FavSyncIO.Published.Ok(signed.createdAt)
                 }
-            }
+            },
+            { library.library.value },
+            { f -> library.commit(f) },
+        )
+        return when (core.sync()) {
+            FavSyncCore.Outcome.DONE -> { prefs.edit().putLong(K_LAST, now()).apply(); Status.Done }
+            FavSyncCore.Outcome.NO_SIGNER -> Status.NeedsAmber
+            FavSyncCore.Outcome.OFFLINE -> Status.Failed(Reason.OFFLINE)
+            FavSyncCore.Outcome.TOO_BIG -> Status.Failed(Reason.TOO_BIG)
+            FavSyncCore.Outcome.UNREADABLE -> Status.Failed(Reason.UNREADABLE)
         }
-
-        val lib = library.library.value
-        val h = hash(lib)
-        if (h == prefs.getString(K_HASH, null)) return Status.Done
-        val json = lib.toJson().toString()
-        if (json.toByteArray().size > MAX_BYTES) return Status.Failed(Reason.TOO_BIG)
-        val enc = encrypt(acc, json, interactive) ?: return Status.NeedsAmber
-        val unsigned = EventSigning.unsigned(me, Kinds.APP_DATA, listOf(listOf("d", D_TAG)), enc)
-        val signed = sign(acc, unsigned, interactive) ?: return Status.NeedsAmber
-        if (pool.publish(relays, signed) == 0) return Status.Failed(Reason.OFFLINE)
-        prefs.edit().putString(K_HASH, h).putLong(K_REMOTE_AT, signed.createdAt).putLong(K_LAST, now()).apply()
-        return Status.Done
     }
 
     // ---------- Firma y cifrado: en silencio; si se pidió a mano, Amber puede abrir su pantalla ----------
@@ -158,16 +154,12 @@ class FavoritesSync(
     private suspend fun decrypt(acc: Account, cipher: String, interactive: Boolean): String? = signer.nip44Decrypt(cipher, acc.pubkey, interactive)
     private suspend fun sign(acc: Account, unsigned: io.github.oluengo.wavestr.nostr.Event, interactive: Boolean) = signer.sign(unsigned, interactive)
 
-    private fun hash(l: Library) = Secp256k1.sha256(l.toJson().toString().toByteArray()).toHex()
     private fun now() = System.currentTimeMillis()
 
     companion object {
         /** Identificador del dato en Nostr. Cambiarlo deja huérfanas las copias ya guardadas. */
         const val D_TAG = "wavestr/favorites"
-        /** NIP-44 admite hasta 65 535 bytes de texto. */
-        const val MAX_BYTES = 64_000
-        private const val K_HASH = "hash"
-        private const val K_REMOTE_AT = "remote_at"
+        const val MAX_BYTES = FavSyncCore.MAX_BYTES
         private const val K_LAST = "last"
         private const val K_PUBKEY = "pubkey"
     }

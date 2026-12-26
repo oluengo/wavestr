@@ -4,9 +4,15 @@ import { canSign, loadSession, logout as signerLogout, nip44Decrypt, nip44Encryp
 import { KIND, ownRelays, pool, publish, stream, unsigned, verify, type Scheduled } from './nostr'
 import { parseNwc, type Nwc } from './zap'
 import { t } from './i18n'
+import { FAV_KEYS, forgetFavSync, syncFavorites, type FavStore } from './favsync'
 
 const load = <T>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch { return d } }
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+/** Lo guardado de la sincronización de favoritos, tal cual (texto). */
+const favStore: FavStore = {
+  get: k => { try { return localStorage.getItem(k) } catch { return null } },
+  set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} },
+}
 
 export type Theme = 'system' | 'light' | 'dark'
 export const ACCENTS = { violet: ['#6D28D9', '#A78BFA'], green: ['#0E7C6B', '#3FBFA6'], coral: ['#D9480F', '#FF8A5B'], blue: ['#1D4ED8', '#7EA6FF'], raspberry: ['#BE185D', '#F472B6'] } as const
@@ -44,8 +50,12 @@ class App {
     this.toastTimer = window.setTimeout(() => (this.toast = null), 3500)
   }
 
-  setSession(s: Session | null) { this.session = s; if (s && this.favSync && canSign(s)) this.syncNow() }
-  logout() { signerLogout(); this.session = null; this.favSync = false; save('wavestr.favsync', false); this.syncStatus = 'off' }
+  setSession(s: Session | null) {
+    // Lo guardado de la sincronización es de una cuenta: al cambiar de cuenta se olvida (como Android y PC).
+    if (s && favStore.get(FAV_KEYS.account) !== s.pubkey) forgetFavSync(favStore, s.pubkey)
+    this.session = s; if (s && this.favSync && canSign(s)) this.syncNow()
+  }
+  logout() { signerLogout(); this.session = null; this.favSync = false; save('wavestr.favsync', false); this.syncStatus = 'off'; forgetFavSync(favStore, null) }
 
   setTheme(t: Theme) { this.theme = t; save('wavestr.theme', t) }
   setAccent(a: Accent) { this.accent = a; save('wavestr.accent', a) }
@@ -55,7 +65,8 @@ class App {
     save('wavestr.library', libraryToJson(this.library))
     if (this.favSync && this.canSign) {
       if (this.syncTimer) clearTimeout(this.syncTimer)
-      this.syncTimer = window.setTimeout(() => this.sync(false), 4000)
+      // Antes de subir se baja siempre la copia de Nostr (WAV-006).
+      this.syncTimer = window.setTimeout(() => this.sync(), 4000)
     }
   }
 
@@ -93,42 +104,41 @@ class App {
 
   // ---- Favoritos en Nostr (mismo evento que Android y PC) ----
   setFavSync(v: boolean) { this.favSync = v; save('wavestr.favsync', v); if (v) this.syncNow(); else this.syncStatus = 'off' }
-  syncNow() { this.sync(true) }
+  syncNow() { this.sync() }
 
-  private async sync(pull: boolean) {
+  private syncing: Promise<void> | null = null
+  private sync(): Promise<void> {
+    // Una a la vez: si llega otra mientras tanto, se hace después.
+    const run = (this.syncing ?? Promise.resolve()).then(() => this.syncOnce())
+    this.syncing = run.finally(() => { if (this.syncing === run) this.syncing = null })
+    return run
+  }
+  private async syncOnce() {
     const s = this.session; const me = s?.pubkey
     if (!s || !me || !this.favSync || !canSign(s)) return
+    if (favStore.get(FAV_KEYS.account) !== me) forgetFavSync(favStore, me)
     this.syncStatus = 'working'
     try {
       const relays = await ownRelays(me)
-      if (pull) {
-        const evs = (await pool.querySync(relays, { kinds: [KIND.APP_DATA], authors: [me], '#d': [D_TAG], limit: 1 }, { maxWait: 5000 }))
-          .filter(e => e.pubkey === me && verify(e)).sort((a, b) => b.created_at - a.created_at)
-        const remote = evs[0]
-        const remoteAt = load<number>('wavestr.favsync.remote', 0)
-        if (remote && remote.created_at > remoteAt) {
-          const plain = await nip44Decrypt(s, me, remote.content)
-          if (plain == null) { this.syncStatus = 'no_signer'; return }
-          const remoteLib = libraryFromJson(JSON.parse(plain))
-          const lastHash = load<string | null>('wavestr.favsync.hash', null)
-          const local = this.library
-          const next = !lastHash || (await hash(local)) !== lastHash ? lib.merge(remoteLib, local) : remoteLib
-          this.library = next; save('wavestr.library', libraryToJson(next))
-          save('wavestr.favsync.remote', remote.created_at)
-          if ((await hash(next)) === (await hash(remoteLib))) { save('wavestr.favsync.hash', await hash(next)); this.done(); return }
-        }
-      }
-      const h = await hash(this.library)
-      if (h === load('wavestr.favsync.hash', null)) { this.done(); return }
-      const json = JSON.stringify(libraryToJson(this.library))
-      if (new TextEncoder().encode(json).length > 64_000) { this.syncStatus = 'too_big'; return }
-      const enc = await nip44Encrypt(s, me, json)
-      if (!enc) { this.syncStatus = 'no_signer'; return }
-      const ev = await sign(s, unsigned(me, KIND.APP_DATA, [['d', D_TAG]], enc))
-      if (!ev) { this.syncStatus = 'no_signer'; return }
-      if (!(await publish(relays, ev))) { this.syncStatus = 'failed'; return }
-      save('wavestr.favsync.hash', h); save('wavestr.favsync.remote', ev.created_at)
-      this.done()
+      const r = await syncFavorites(
+        favStore,
+        {
+          fetchLatest: async () => (await pool.querySync(relays, { kinds: [KIND.APP_DATA], authors: [me], '#d': [D_TAG], limit: 1 }, { maxWait: 5000 }))
+            .filter(e => e.pubkey === me && e.tags.some(t => t[0] === 'd' && t[1] === D_TAG) && verify(e)).sort((a, b) => b.created_at - a.created_at)[0] ?? null,
+          decrypt: c => nip44Decrypt(s, me, c),
+          publish: async json => {
+            const enc = await nip44Encrypt(s, me, json)
+            if (!enc) return 'no_signer'
+            const ev = await sign(s, unsigned(me, KIND.APP_DATA, [['d', D_TAG]], enc))
+            if (!ev) return 'no_signer'
+            return (await publish(relays, ev)) ? ev.created_at : 'failed'
+          },
+        },
+        () => this.library,
+        f => { this.library = f(this.library); save('wavestr.library', libraryToJson(this.library)) },
+        libraryToJson, libraryFromJson,
+      )
+      if (r === 'done') this.done(); else this.syncStatus = r === 'unreadable' ? 'failed' : r
     } catch { this.syncStatus = 'failed' }
   }
   private done() { this.syncStatus = 'done'; this.lastSync = Date.now(); save('wavestr.favsync.last', this.lastSync) }

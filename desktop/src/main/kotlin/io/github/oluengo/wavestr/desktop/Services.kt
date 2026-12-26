@@ -242,55 +242,54 @@ class DesktopFavSync(
             settings.flow.map { s -> s.pubkey.takeIf { s.favSync && s.bunker } }.distinctUntilChanged().collectLatest { me ->
                 if (me == null) { _state.update { it.copy(status = Status.OFF) }; return@collectLatest }
                 if (store.get("pubkey") != me) {
-                    listOf("hash", "remote_at", "last").forEach { store.put(it, null) }
+                    listOf("hash", "remote_at", "base", "last").forEach { store.put(it, null) }
                     store.put("pubkey", me)
                 }
                 library.ready()
                 run(me)
-                library.library.drop(1).debounce(4_000).collect { run(me, pull = false) }
+                // Cada cambio, a los 4 s: antes de subir se baja siempre la copia de Nostr (WAV-006).
+                library.library.drop(1).debounce(4_000).collect { run(me) }
             }
         }
     }
 
     fun syncNow() { settings.current.pubkey?.let { me -> scope.launch { run(me) } } }
 
-    private suspend fun run(me: String, pull: Boolean = true) = mutex.withLock {
+    private suspend fun run(me: String) = mutex.withLock {
         _state.update { it.copy(status = Status.WORKING) }
-        val st = try { sync(me, pull) } catch (e: CancellationException) { throw e } catch (_: Exception) { Status.FAILED }
+        val st = try { sync(me) } catch (e: CancellationException) { throw e } catch (_: Exception) { Status.FAILED }
         _state.value = State(st, store.get("last")?.toLongOrNull() ?: 0)
     }
 
-    private suspend fun sync(me: String, pull: Boolean): Status {
+    /** Igual que en Android: [io.github.oluengo.wavestr.data.FavSyncCore] (combinación a tres bandas). */
+    private suspend fun sync(me: String): Status {
         val relays = nostr.ownRelays(me)
-        if (pull) {
-            val remote = pool.query(relays, listOf(Filter(kinds = listOf(Kinds.APP_DATA), authors = listOf(me), tags = mapOf("d" to listOf(D_TAG)), limit = 1)))
-                .filter { it.pubkey == me && it.tag("d") == D_TAG && EventSigning.verify(it) }
-                .maxByOrNull { it.createdAt }
-            if (remote != null && remote.createdAt > (store.get("remote_at")?.toLongOrNull() ?: 0)) {
-                val plain = signer.nip44Decrypt(remote.content, me) ?: return Status.NO_SIGNER
-                val obj = runCatching { NostrJson.parseToJsonElement(plain) as? JsonObject }.getOrNull() ?: return Status.FAILED
-                val remoteLib = Library.fromJson(obj)
-                val local = library.library.value
-                val lastHash = store.get("hash")
-                val next = if (lastHash == null || hash(local) != lastHash) remoteLib.merge(local) else remoteLib
-                library.commit { next }
-                store.put("remote_at", remote.createdAt.toString())
-                if (hash(next) == hash(remoteLib)) { store.put("hash", hash(next)); store.put("last", System.currentTimeMillis().toString()); return Status.DONE }
-            }
+        val core = io.github.oluengo.wavestr.data.FavSyncCore(
+            store,
+            object : io.github.oluengo.wavestr.data.FavSyncIO {
+                override suspend fun fetchLatest() =
+                    pool.query(relays, listOf(Filter(kinds = listOf(Kinds.APP_DATA), authors = listOf(me), tags = mapOf("d" to listOf(D_TAG)), limit = 1)))
+                        .filter { it.pubkey == me && it.tag("d") == D_TAG && EventSigning.verify(it) }
+                        .maxByOrNull { it.createdAt }
+                override suspend fun decrypt(cipher: String) = signer.nip44Decrypt(cipher, me)
+                override suspend fun publish(json: String): io.github.oluengo.wavestr.data.FavSyncIO.Published {
+                    val enc = signer.nip44Encrypt(json, me) ?: return io.github.oluengo.wavestr.data.FavSyncIO.Published.NoSigner
+                    val signed = signer.sign(EventSigning.unsigned(me, Kinds.APP_DATA, listOf(listOf("d", D_TAG)), enc))
+                        ?: return io.github.oluengo.wavestr.data.FavSyncIO.Published.NoSigner
+                    return if (pool.publish(relays, signed) == 0) io.github.oluengo.wavestr.data.FavSyncIO.Published.Offline
+                    else io.github.oluengo.wavestr.data.FavSyncIO.Published.Ok(signed.createdAt)
+                }
+            },
+            { library.library.value },
+            { f -> library.commit(f) },
+        )
+        return when (core.sync()) {
+            io.github.oluengo.wavestr.data.FavSyncCore.Outcome.DONE -> { store.put("last", System.currentTimeMillis().toString()); Status.DONE }
+            io.github.oluengo.wavestr.data.FavSyncCore.Outcome.NO_SIGNER -> Status.NO_SIGNER
+            io.github.oluengo.wavestr.data.FavSyncCore.Outcome.TOO_BIG -> Status.TOO_BIG
+            else -> Status.FAILED
         }
-        val lib = library.library.value
-        val h = hash(lib)
-        if (h == store.get("hash")) return Status.DONE
-        val json = lib.toJson().toString()
-        if (json.toByteArray().size > 64_000) return Status.TOO_BIG
-        val enc = signer.nip44Encrypt(json, me) ?: return Status.NO_SIGNER
-        val signed = signer.sign(EventSigning.unsigned(me, Kinds.APP_DATA, listOf(listOf("d", D_TAG)), enc)) ?: return Status.NO_SIGNER
-        if (pool.publish(relays, signed) == 0) return Status.FAILED
-        store.put("hash", h); store.put("remote_at", signed.createdAt.toString()); store.put("last", System.currentTimeMillis().toString())
-        return Status.DONE
     }
-
-    private fun hash(l: Library) = Secp256k1.sha256(l.toJson().toString().toByteArray()).toHex()
 
     companion object { const val D_TAG = "wavestr/favorites" }
 }
