@@ -109,11 +109,8 @@
           {/each}
         </div>
       {/if}
-      <div class="info">
-        <h2>{np.title}</h2>
-        <p class="muted">{np.subtitle}</p>
-        {#if player.error}<p class="small" style="color: var(--live)">{t(np.station ? 'radio_play_error' : 'player_error')}</p>{/if}
-      </div>
+      <!-- El título y quién emite ya están en la barra de arriba (siempre a la vista): aquí no se repiten. -->
+      {#if player.error}<div class="info"><p class="small" style="color: var(--live)">{t(np.station ? 'radio_play_error' : 'player_error')}</p></div>{/if}
       <div class="row vol">
         <Icon name="volume" size={18} />
         <input type="range" min="0" max="1" step="0.01" value={player.volume} aria-label={t('web_volume')} oninput={e => player.setVolume(Number((e.target as HTMLInputElement).value))} class="grow" />
@@ -128,7 +125,7 @@
         </Menu>
         {#if !showVideo}
           <Menu align="left">
-            {#snippet trigger(toggle)}<button class="chip" class:on={boost > 0} onclick={toggle}><Icon name="volume" size={16} />{boost ? t('boost_on', boost) : t('boost')}</button>{/snippet}
+            {#snippet trigger(toggle)}<button class="chip" class:on={boost > 0} onclick={toggle}><Icon name="volume" size={16} />{boost ? t('web_boost_on', boost) : t('web_boost')}</button>{/snippet}
             {#snippet children(close)}
               <div class="label">{t('boost_explain')}</div>
               {#each BOOST as b}<button class="item" class:bold={b === boost} onclick={() => { boost = b; player.setBoost(np.id, b); close() }}>{b ? `+${b} dB` : t('boost_off')}</button>{/each}

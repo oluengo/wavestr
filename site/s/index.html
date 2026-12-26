@@ -83,7 +83,7 @@ function row(x) {
   const code = location.hash.slice(1);
   let d;
   try { d = await decode(code); if (!d || !Array.isArray(d.x) || !d.x.length) throw 0; }
-  catch { app.innerHTML = `<div class="err">${esc(tr.bad)}</div>`; return; }
+  catch { app.innerHTML = `<div class="err">${esc(tr.bad)}</div><div class="actions" style="margin-top:16px"><a class="btn primary" href="../app/">Open Wavestr</a><a class="btn" href="../">${esc(tr.get)}</a></div>`; return; }
 
   const name = d.n || tr.favs;
   document.title = 'Wavestr · ' + name;

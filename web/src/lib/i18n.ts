@@ -45,3 +45,11 @@ export function plural(key: string, n: number, ...args: unknown[]): string {
 }
 
 export const fmt = (n: number) => new Intl.NumberFormat(locale()).format(n)
+
+/** Nombre del país en el idioma de la app (Intl.DisplayNames): «GB» → «Reino Unido», no «The United Kingdom Of Great Britain And Northern Ireland». */
+export function countryName(cc?: string, fallback?: string): string {
+  if (cc && /^[A-Za-z]{2}$/.test(cc)) {
+    try { const n = new Intl.DisplayNames([locale()], { type: 'region' }).of(cc.toUpperCase()); if (n && n !== cc.toUpperCase()) return n } catch {}
+  }
+  return fallback ?? cc ?? ''
+}

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from '../lib/app.svelte'
   import { player, stationNowPlaying, type NowPlaying } from '../lib/player.svelte'
-  import { t, plural } from '../lib/i18n'
+  import { t, plural, countryName } from '../lib/i18n'
   import { lib, newId, favStation, type FavItem, type Folder } from '../lib/library'
   import { liveOf, profiles, type LiveStream } from '../lib/nostr'
   import { liveNow } from '../lib/live'
@@ -133,7 +133,7 @@
           <Art src={i.station?.favicon || i.image} id={i.key} title={i.title} size={44} round={!!i.host} />
           <div class="grow">
             <div class="row" style="gap:6px">{#if isLive}<span class="badge-live">{t('live_badge')}</span>{/if}<span class="bold ellipsis">{i.title}</span></div>
-            <div class="muted small ellipsis">{i.host ? (isLive ? live.get(i.host)?.title || t('fav_kind_streamer') : t('fav_offline')) : (i.station?.country || t('fav_kind_station'))}</div>
+            <div class="muted small ellipsis">{i.host ? (isLive ? live.get(i.host)?.title || t('fav_kind_streamer') : t('fav_offline')) : (countryName(i.station?.cc, i.station?.country) || t('fav_kind_station'))}</div>
           </div>
         </button>
         <Menu>

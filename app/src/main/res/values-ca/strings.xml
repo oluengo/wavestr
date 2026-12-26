@@ -591,4 +591,7 @@
     <string name="web_wallet_low_limit">Millor crea-la a la cartera amb un límit de despesa baix.</string>
     <!-- WAV-009: nombre accesible del control de volumen (web) -->
     <string name="web_volume">Volum</string>
+    <!-- WAV-010: chip del reproductor web («Volumen» → «Refuerzo») -->
+    <string name="web_boost">Reforç</string>
+    <string name="web_boost_on">Reforç +%1$d dB</string>
 </resources>

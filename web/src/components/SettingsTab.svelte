@@ -263,6 +263,7 @@
   h1 { font-size: 24px; letter-spacing: -.02em; }
   .head h1 { margin: 0; }
   .idx { padding: 6px; margin-bottom: 12px; display: flex; flex-direction: column; }
+  h1 + .idx { margin-top: 14px; }
   .idx.hl { border: 1.5px solid var(--accent); }
   .idx .opt { width: 100%; align-items: center; }
   .idx .own { color: var(--accent); gap: 6px; }

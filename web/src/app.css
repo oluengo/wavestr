@@ -42,7 +42,8 @@ a { color: var(--accent); }
 .field { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); outline: none; }
 .field:focus { border-color: var(--accent); }
 .section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 22px 0 8px; }
-.badge-live { background: var(--live); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 6px; }
+/* «EN DIRECTO»: siempre en una línea; blanco sobre #c8352a (contraste 5,25:1 en claro y en oscuro). */
+.badge-live { background: #c8352a; color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; line-height: 1.5; }
 .list { display: flex; flex-direction: column; }
 .list > * + * { border-top: 1px solid var(--line); }
 .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 100; max-width: calc(100vw - 32px); }

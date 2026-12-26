@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from '../lib/app.svelte'
   import { player, stationNowPlaying } from '../lib/player.svelte'
-  import { t } from '../lib/i18n'
+  import { t, countryName } from '../lib/i18n'
   import { radio, guessCountry, webPlayable, type Station } from '../lib/radio'
   import { favStation, lib } from '../lib/library'
   import Art from './Art.svelte'
@@ -40,7 +40,7 @@
     const m = mode
     untrack(() => {
       if (m === 'tags' && !tags.length) radio.tags().then(v => (tags = v)).catch(() => {})
-      if (m === 'near' && !countries.length) radio.countries().then(c => (countries = c.sort((a, b) => a.name.localeCompare(b.name)))).catch(() => {})
+      if (m === 'near' && !countries.length) radio.countries().then(c => (countries = c.sort((a, b) => countryName(a.code, a.name).localeCompare(countryName(b.code, b.name))))).catch(() => {})
     })
   })
 
@@ -76,7 +76,7 @@
 {#if mode === 'near'}
   <div class="row sub">
     <select class="field" bind:value={country}>
-      {#each countries.length ? countries : [{ code: country, name: country }] as c}<option value={c.code}>{c.name}</option>{/each}
+      {#each countries.length ? countries : [{ code: country, name: country }] as c}<option value={c.code}>{countryName(c.code, c.name)}</option>{/each}
     </select>
   </div>
 {:else if mode === 'tags'}
@@ -101,7 +101,7 @@
           <Art src={s.favicon} id={s.id} title={s.name} size={44} />
           <div class="grow">
             <div class="bold ellipsis">{s.name}</div>
-            <div class="muted small ellipsis">{usable(s) ? [s.country, s.tags.slice(0, 3).join(', ')].filter(Boolean).join(' · ') : t('web_http_only')}</div>
+            <div class="muted small ellipsis">{usable(s) ? [countryName(s.cc, s.country), s.tags.slice(0, 3).join(', ')].filter(Boolean).join(' · ') : t('web_http_only')}</div>
           </div>
         </button>
         <button class="icon-btn" onclick={() => app.updateLibrary(l => lib.toggle(l, favStation(s)))} title={t(fav ? 'fav_remove' : 'fav_add')} style:color={fav ? 'var(--live)' : 'var(--muted)'}>

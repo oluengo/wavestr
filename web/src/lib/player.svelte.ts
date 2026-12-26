@@ -6,6 +6,7 @@ let HlsCtor: typeof Hls | null = null
 const loadHls = async () => (HlsCtor ??= (await import('hls.js')).default)
 import type { Station } from './radio'
 import { radio, webPlayable } from './radio'
+import { countryName } from './i18n'
 
 export interface NowPlaying {
   id: string; url: string; title: string; subtitle: string; artwork?: string
@@ -17,7 +18,7 @@ export function stationNowPlaying(s: Station, variant?: number): NowPlaying | nu
   const idx = variant ?? Math.max(0, vs.findIndex(webPlayable))
   const v = vs[idx]
   if (!v) return null
-  return { id: s.id, url: v.url, title: s.name, subtitle: [s.country, s.tags.slice(0, 3).join(', ')].filter(Boolean).join(' · '), artwork: s.favicon, station: s, variant: idx, isLive: false, hasVideo: false }
+  return { id: s.id, url: v.url, title: s.name, subtitle: [countryName(s.cc, s.country), s.tags.slice(0, 3).join(', ')].filter(Boolean).join(' · '), artwork: s.favicon, station: s, variant: idx, isLive: false, hasVideo: false }
 }
 
 const corsCache = new Map<string, boolean>()

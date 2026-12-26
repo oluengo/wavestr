@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Web design:** the "LIVE" badge stays on one line with stronger contrast (4.5:1 or more in light and dark), and the player no longer repeats the title above and below. Streams without an image get a lower card in the colour of their initial, and the viewer count has a person icon. Countries show in your language ("Reino Unido", not "The United Kingdom Of Great Britain…"). The player's "Volume" chip is now "Boost". More space between the Settings title and the first card.
+- **Landing and shared pages:** "Android · PC · Web", feature cards of similar length, and a broken /live/ or /s/ link now offers "Open Wavestr".
 - **Web:** two open tabs no longer overwrite each other's favourites; a slow old search no longer replaces the latest results; the country for "Near you" comes from the device language (e.g. Japanese → Japan); the ⋮ buttons and the volume control have accessible names; the small player's play button works with the keyboard.
 - **Landing:** the release date is no longer an empty link while it loads or if GitHub doesn't answer, and the screenshots can be browsed with the keyboard.
 - **Stream page (/live/):** checks the id and signature of each event and that it is the one asked for (author, kind and "d"); anything else is dropped.

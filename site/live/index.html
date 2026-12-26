@@ -126,7 +126,7 @@ const tag = (e, k) => (e.tags.find(t => t[0] === k) || [])[1];
 (async () => {
   const code = location.hash.slice(1).replace(/^nostr:/, '');
   const a = naddr(code);
-  if (!a) { app.innerHTML = '<div class="err">This link can’t be read. It may be incomplete: ask for it to be sent again.</div>'; return; }
+  if (!a) { app.innerHTML = '<div class="err">This link can’t be read. It may be incomplete: ask for it to be sent again.</div><div class="actions" style="margin-top:16px"><a class="btn primary" href="../app/">Open Wavestr</a><a class="btn" href="../">Get Wavestr</a></div>'; return; }
   const relays = [...new Set([...a.relays, ...RELAYS])];
   const ev = await query(relays, { kinds: [a.kind], authors: [a.pubkey], '#d': [a.d], limit: 1 });
   const hostPk = (ev && (ev.tags.find(t => t[0] === 'p' && (t[3] || '').toLowerCase() === 'host') || [])[1]) || a.pubkey;

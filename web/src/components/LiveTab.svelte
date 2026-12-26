@@ -46,6 +46,10 @@
     player.setContext(items.filter(x => x.s.streamingUrl).map(x => liveNow(x.s, x.host)))
     player.play(liveNow(i.s, i.host)); onplay()
   }
+  // Color de la inicial, igual que el de Art (mismo cálculo por id).
+  const hueOf = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 360
+  const tint = (id: string) => { const h = hueOf(id); return `linear-gradient(135deg, hsl(${h} 60% 55%), hsl(${(h + 40) % 360} 65% 45%))` }
+  const initial = (s: string) => ([...s.trim()][0] || '?').toUpperCase()
 </script>
 
 <header class="head">
@@ -72,10 +76,10 @@
   <div class="grid">
     {#each items as i (i.s.address)}
       <button class="live card" class:on={player.now?.id === i.s.address} onclick={() => play(i)}>
-        <div class="thumb">
-          {#if i.s.image}<img src={i.s.image} alt="" loading="lazy" referrerpolicy="no-referrer" />{:else}<Art src={i.host?.picture} id={i.s.address} title={i.s.title} size={64} round />{/if}
+        <div class="thumb" class:noimg={!i.s.image} style:background={i.s.image ? undefined : tint(i.s.address)}>
+          {#if i.s.image}<img src={i.s.image} alt="" loading="lazy" referrerpolicy="no-referrer" />{:else}<span class="initial">{initial(i.s.title || bestName(i.host, i.s.hostPubkey))}</span>{/if}
           <span class="badge-live">{t('live_badge')}</span>
-          {#if i.s.participants}<span class="viewers">{fmt(i.s.participants)}</span>{/if}
+          {#if i.s.participants}<span class="viewers" aria-label={t('listeners', i.s.participants)}><Icon name="person" size={13} />{fmt(i.s.participants)}</span>{/if}
         </div>
         <div class="row meta">
           <Art src={i.host?.picture} id={i.s.hostPubkey} title={bestName(i.host, i.s.hostPubkey)} size={32} round />
@@ -108,6 +112,9 @@
   .thumb { position: relative; aspect-ratio: 16/9; background: var(--surface2); display: grid; place-items: center; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
   .thumb .badge-live { position: absolute; left: 8px; top: 8px; }
-  .viewers { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; padding: 2px 7px; border-radius: 6px; }
+  /* Sin imagen: más baja, con el color de la inicial de fondo (el mismo que su avatar). */
+  .thumb.noimg { aspect-ratio: 32/9; }
+  .thumb .initial { color: #fff; font-size: 30px; font-weight: 800; letter-spacing: .02em; text-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .viewers { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; padding: 2px 7px; border-radius: 6px; display: inline-flex; align-items: center; gap: 3px; }
   .meta { padding: 10px 12px; }
 </style>
