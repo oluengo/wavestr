@@ -3,7 +3,23 @@ package io.github.oluengo.wavestr.nostr
 import java.util.concurrent.ConcurrentHashMap
 
 /** Acceso a Nostr para las pantallas: seguidos, directos, perfiles y grabaciones. */
-class NostrRepository(private val pool: RelayPool) {
+class NostrRepository(
+    private val pool: RelayPool,
+    /** Datos LNURL de una dirección Lightning (para saber qué servidor firma los recibos de zap); null si no se puede. */
+    private val payInfo: (suspend (lud16: String) -> Lnurl.PayInfo?)? = null,
+) {
+    /** Servidor que firma los zaps de cada destinatario (su `nostrPubkey`), con la hora en que se miró. */
+    private val zapKeys = ConcurrentHashMap<String, Pair<String?, Long>>()
+
+    /** La `nostrPubkey` del servidor Lightning de [recipient], o null si no se puede saber (no se suman sus zaps). */
+    suspend fun zapServerKey(recipient: String): String? {
+        zapKeys[recipient]?.let { (k, at) -> if (k != null || now() - at < 300) return k }
+        val lud16 = runCatching { profiles(listOf(recipient))[recipient]?.lud16 }.getOrNull()
+        val info = lud16?.let { l -> payInfo?.let { f -> runCatching { f(l) }.getOrNull() } }
+        val key = info?.takeIf { it.allowsNostr }?.nostrPubkey
+        zapKeys[recipient] = key to now()
+        return key
+    }
 
     private val profileCache = ConcurrentHashMap<String, Profile>()
     private val relayCache = ConcurrentHashMap<String, List<String>>()
@@ -174,7 +190,8 @@ class NostrRepository(private val pool: RelayPool) {
         }.getOrDefault(emptyList())
         val all = (evs + extra).distinctBy { it.id }
         val known = ids.toSet()
-        val zaps = all.mapNotNull(ZapReceipt::from).filter { it.streamAddress == address || it.eventId in known }.sortedBy { it.createdAt }
+        val zaps = ZapReceipt.onlyGenuine(all.mapNotNull(ZapReceipt::from).filter { it.streamAddress == address || it.eventId in known }, ::zapServerKey)
+            .sortedBy { it.createdAt }
         // Una reacción con etiqueta a cuyo e no es un mensaje del chat va al stream (p. ej. al evento 30311).
         val reactions = all.mapNotNull { Reaction.from(it, address) }.map { if (it.eventId != null && it.eventId !in known) it.copy(eventId = null) else it }
             .distinctBy { Triple(it.pubkey, it.eventId, it.emoji) }
@@ -189,7 +206,7 @@ class NostrRepository(private val pool: RelayPool) {
             timeoutMs = 5_000,
         )
         val chat = evs.mapNotNull(ChatMessage::from).filter { it.streamAddress == address }.sortedBy { it.createdAt }
-        val zaps = evs.mapNotNull(ZapReceipt::from).sortedBy { it.createdAt }
+        val zaps = ZapReceipt.onlyGenuine(evs.mapNotNull(ZapReceipt::from), ::zapServerKey).sortedBy { it.createdAt }
         return chat to zaps
     }
 

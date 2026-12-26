@@ -54,7 +54,8 @@ class AppContainer(app: Application) {
         .build()
     val settings = SettingsRepository(app)
     val relays = RelayPool(http)
-    val nostr = NostrRepository(relays)
+    // Los recibos de zap solo cuentan si los firma el servidor Lightning de quien cobra (WAV-008).
+    val nostr = NostrRepository(relays, io.github.oluengo.wavestr.nostr.ZapClient(http)::payInfoOrNull)
     val radio = RadioBrowserClient(http, appScope, "Wavestr/${BuildConfig.VERSION_NAME} (github.com/oluengo/wavestr)")
     val library = LibraryRepository(java.io.File(app.filesDir, "library.json"), appScope)
     /** Firma con Amber o con un firmante remoto (NIP-46). */

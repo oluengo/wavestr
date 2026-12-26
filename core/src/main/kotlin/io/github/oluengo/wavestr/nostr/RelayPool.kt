@@ -24,7 +24,27 @@ import java.util.UUID
  * Cliente de relays mínimo (NIP-01): abre un WebSocket por consulta, recoge eventos hasta EOSE
  * o hasta el tiempo límite, y cierra. También publica (EVENT → OK).
  */
-class RelayPool(private val http: OkHttpClient) {
+class RelayPool(
+    private val http: OkHttpClient,
+    /** Comprueba id y firma (NIP-01). Se puede cambiar en las pruebas. */
+    private val verifier: (Event) -> Boolean = EventSigning::verify,
+) {
+    /** Ids ya comprobados (para no repetir la firma de lo que llega de varios relays o en cada consulta). */
+    private val verified = object : LinkedHashMap<String, Boolean>(512, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?) = size > 5_000
+    }
+
+    /** ¿Es válido? Lo que no tenga id y firma correctos se descarta (perfiles, seguidos, relays, chat, zaps…). */
+    fun valid(e: Event): Boolean {
+        val key = e.id + ":" + e.sig
+        // Ya comprobado (mismo id y firma): basta con ver que el id sale del contenido (rápido); la firma no se repite.
+        if (synchronized(verified) { verified[key] } == true) {
+            return runCatching { e.id == EventSigning.computeId(e.pubkey, e.createdAt, e.kind, e.tags, e.content) }.getOrDefault(false)
+        }
+        val ok = runCatching { verifier(e) }.getOrDefault(false)
+        if (ok) synchronized(verified) { verified[key] = true }
+        return ok
+    }
 
     suspend fun query(
         relays: Collection<String>,
@@ -58,7 +78,7 @@ class RelayPool(private val http: OkHttpClient) {
                     val sid = (arr.getOrNull(1) as? JsonPrimitive)?.contentOrNull
                     if (sid != subId) return
                     when (type) {
-                        "EVENT" -> arr.getOrNull(2)?.let(Event::fromJson)?.let(events::add)
+                        "EVENT" -> arr.getOrNull(2)?.let(Event::fromJson)?.takeIf(::valid)?.let(events::add)
                         "EOSE", "CLOSED" -> done.complete(Unit)
                     }
                 }
@@ -105,7 +125,7 @@ class RelayPool(private val http: OkHttpClient) {
                         val arr = runCatching { NostrJson.parseToJsonElement(text) as JsonArray }.getOrNull() ?: return
                         if ((arr.getOrNull(0) as? JsonPrimitive)?.contentOrNull == "EVENT" &&
                             (arr.getOrNull(1) as? JsonPrimitive)?.contentOrNull == subId
-                        ) arr.getOrNull(2)?.let(Event::fromJson)?.takeIf { runCatching { accept(it) }.getOrDefault(false) }?.let { result.complete(it) }
+                        ) arr.getOrNull(2)?.let(Event::fromJson)?.takeIf { valid(it) && runCatching { accept(it) }.getOrDefault(false) }?.let { result.complete(it) }
                     }
                 })
             }

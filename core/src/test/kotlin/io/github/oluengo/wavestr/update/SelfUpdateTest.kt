@@ -116,6 +116,24 @@ class SelfUpdateTest {
         assertEquals("delete", a.events.last())
     }
 
+    // WAV-008: si Android no responde, «Actualizar» se puede cerrar o repetir.
+    @Test fun noAnswerFromAndroidCanCloseOrRetry() = runTest {
+        val a = FakeAndroid(own = own)
+        val u = SelfUpdater(a)
+        u.start(release)
+        assertEquals(InstallState.Confirming, u.state.value)
+        assertFalse("esperar a Android no bloquea", u.busy)
+        // Repetir: vuelve a descargar e instalar (borrando el archivo anterior).
+        u.start(release)
+        assertEquals(InstallState.Confirming, u.state.value)
+        assertEquals(2, a.events.count { it == "install" })
+        assertTrue("delete" in a.events)
+        // Cerrar: vuelve a reposo y borra.
+        u.reset()
+        assertEquals(InstallState.Idle, u.state.value)
+        assertEquals("delete", a.events.last())
+    }
+
     // El canal: la estable coge «wavestr-X.apk»; la beta, «wavestr-beta-….apk»; con su tamaño y SHA-256.
     @Test fun channelApk() = runTest {
         val assets = """[

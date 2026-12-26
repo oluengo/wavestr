@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- **Security (Android and desktop):** every event from the relays is checked (id and signature) and anything that doesn't validate is dropped: profiles, follows, relays, chat and zaps.
+- **Zaps:** a zap receipt only counts if it is signed by the Lightning server of whoever is paid (its `nostrPubkey`); if that can't be known, it isn't added. Same on the web.
+- **Web zaps:** if the wallet doesn't answer in time, it now says to check in your wallet whether it was paid before trying again.
+- **Update inside the app:** the signature check also reads the older signature field when the new one comes back empty, and "Update" can be closed or retried if Android doesn't answer.
 - **Favourites on Nostr, without losing anything:** before uploading a change, Wavestr now always downloads the copy on Nostr first; if another device changed it, both are combined and the result is uploaded (before, a change on one device could overwrite what another had just added). Deletions are compared with the last synced version, so something you deleted doesn't come back. On the web, the sync data is now tied to the account and cleared when you sign out or switch account, so switching from one account to another no longer skips the other account's favourites. Same on Android, desktop and web.
 - **Web, offline:** the web app's service worker now only removes its own old copies ("wavestr-…"), so it no longer deletes the offline copies of other apps on the same site (Usus, Tansu). It also saves the app's scripts and styles when it installs, so Wavestr opens without a connection.
 

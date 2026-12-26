@@ -183,7 +183,8 @@ fun UpdateOfferDialog(c: AppContainer) {
     val state by c.updates.installer.state.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val close = { c.updates.installer.reset(); c.updates.manager.closeOffer() }
-    val busy = state is InstallState.Downloading || state == InstallState.Verifying || state == InstallState.Confirming
+    // Esperando a Android no bloquea: si no responde, se puede cerrar («Ahora no») o repetir («Actualizar»).
+    val busy = state is InstallState.Downloading || state == InstallState.Verifying
     AlertDialog(
         onDismissRequest = { if (!busy) close() },
         title = { Text(stringResource(R.string.upd_update_to, release.version)) },

@@ -169,11 +169,15 @@ private class AndroidInstall(private val app: Context, http: OkHttpClient) : Ins
         }
     }
 
-    private val flags get() = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else @Suppress("DEPRECATION") PackageManager.GET_SIGNATURES
+    // Como en Tansu: se piden las dos; en algunos Android, getPackageArchiveInfo deja vacío signingInfo y sí da signatures.
+    @Suppress("DEPRECATION")
+    private val flags get() = PackageManager.GET_SIGNATURES or (if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else 0)
 
     private fun info(p: PackageInfo): ApkInfo {
-        val sigs = if (Build.VERSION.SDK_INT >= 28) p.signingInfo?.apkContentsSigners else @Suppress("DEPRECATION") p.signatures
-        return ApkInfo(p.packageName, PackageInfoCompat.getLongVersionCode(p), sigs.orEmpty().map { hex(sha(it.toByteArray())) }.toSet())
+        val modern: List<android.content.pm.Signature> = if (Build.VERSION.SDK_INT >= 28) p.signingInfo?.apkContentsSigners?.toList().orEmpty() else emptyList()
+        @Suppress("DEPRECATION")
+        val sigs = modern.ifEmpty { p.signatures?.toList().orEmpty() }
+        return ApkInfo(p.packageName, PackageInfoCompat.getLongVersionCode(p), sigs.map { hex(sha(it.toByteArray())) }.toSet())
     }
 
     override fun inspect(apk: File): ApkInfo? = app.packageManager.getPackageArchiveInfo(apk.path, flags)?.let(::info)

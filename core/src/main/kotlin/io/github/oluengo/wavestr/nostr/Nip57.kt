@@ -30,8 +30,20 @@ data class ZapReceipt(
     val createdAt: Long,
     /** Zap a un mensaje concreto (etiqueta e), no al stream. */
     val eventId: String? = null,
+    /** Quien firma el recibo: debe ser el servidor Lightning de quien cobra (su `nostrPubkey`). */
+    val signerPubkey: String? = null,
 ) {
     companion object {
+        /**
+         * Solo cuentan los recibos firmados por el servidor Lightning de quien cobra ([serverKey]: la `nostrPubkey`
+         * de su LNURL). Si no se puede saber, no se suman (cualquiera podría publicar un recibo falso).
+         */
+        suspend fun onlyGenuine(zaps: List<ZapReceipt>, serverKey: suspend (recipient: String) -> String?): List<ZapReceipt> {
+            val keys = HashMap<String, String?>()
+            for (r in zaps.mapNotNull { it.recipientPubkey }.distinct()) keys[r] = runCatching { serverKey(r) }.getOrNull()
+            return zaps.filter { z -> val k = z.recipientPubkey?.let { keys[it] }; k != null && k.equals(z.signerPubkey, ignoreCase = true) }
+        }
+
         fun from(e: Event): ZapReceipt? {
             if (e.kind != Kinds.ZAP_RECEIPT) return null
             val request = e.tag("description")?.let(Event::fromJson)
@@ -50,6 +62,7 @@ data class ZapReceipt(
                     ?: request?.tagValues("a")?.firstOrNull { it.startsWith("${Kinds.LIVE_EVENT}:") },
                 createdAt = e.createdAt,
                 eventId = e.tag("e") ?: request?.tag("e"),
+                signerPubkey = e.pubkey,
             )
         }
     }

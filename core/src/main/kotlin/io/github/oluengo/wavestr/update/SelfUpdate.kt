@@ -63,11 +63,14 @@ class SelfUpdater(private val platform: InstallPlatform) {
     private var waiting: ReleaseInfo? = null
     private var file: File? = null
 
-    val busy: Boolean get() = _state.value is InstallState.Downloading || _state.value == InstallState.Verifying || _state.value == InstallState.Confirming
+    /** Descargando o comprobando. Esperando a Android no cuenta: si Android no responde, se puede cerrar o repetir. */
+    val busy: Boolean get() = _state.value is InstallState.Downloading || _state.value == InstallState.Verifying
 
     /** Al pulsar «Actualizar». */
     suspend fun start(release: ReleaseInfo) {
         if (busy) return
+        // Repetir mientras se esperaba a Android: se empieza de cero (el archivo anterior se borra).
+        if (_state.value == InstallState.Confirming) finish(InstallState.Idle)
         val url = release.apkUrl ?: run { _state.value = InstallState.Failed; return }
         if (!platform.canInstall()) {
             // Solo la primera vez: Android abre sus ajustes; al volver con el permiso, sigue sola.
@@ -111,11 +114,11 @@ class SelfUpdater(private val platform: InstallPlatform) {
     /** Respuesta de Android: instalado (la app se reinicia) o no. */
     fun androidAnswered(success: Boolean) = finish(if (success) InstallState.Idle else InstallState.Failed)
 
-    /** «Ahora no» / cerrar. */
+    /** «Ahora no» / cerrar (también si Android no ha respondido). */
     fun reset() {
         if (busy) return
         waiting = null
-        _state.value = InstallState.Idle
+        finish(InstallState.Idle)
     }
 
     private fun finish(end: InstallState) {

@@ -3,6 +3,7 @@ import { SimplePool } from 'nostr-tools/pool'
 import type { Event, EventTemplate } from 'nostr-tools/pure'
 import { verifyEvent } from 'nostr-tools/pure'
 import * as nip19 from 'nostr-tools/nip19'
+import { onlyGenuine } from './zapcheck'
 
 export const KIND = {
   PROFILE: 0, CONTACTS: 3, REACTION: 7, RELAY_LIST: 10002, ZAP_REQUEST: 9734, ZAP_RECEIPT: 9735,
@@ -121,7 +122,7 @@ export function scheduledFrom(e: Event): Scheduled | null {
 }
 
 export interface ChatMessage { id: string; pubkey: string; content: string; createdAt: number }
-export interface ZapReceipt { id: string; senderPubkey?: string; amountSats: number; comment: string; createdAt: number; eventId?: string; address?: string }
+export interface ZapReceipt { id: string; senderPubkey?: string; amountSats: number; comment: string; createdAt: number; eventId?: string; address?: string; recipient?: string; signer?: string }
 export interface Reaction { id: string; pubkey: string; emoji: string; eventId?: string; createdAt: number }
 
 function bolt11Sats(inv: string): number | null {
@@ -131,6 +132,24 @@ function bolt11Sats(inv: string): number | null {
   return Math.round(n * mul)
 }
 export { bolt11Sats }
+
+/** Servidor que firma los zaps de cada destinatario (`nostrPubkey` de su LNURL); null si no se puede saber. */
+const zapKeys = new Map<string, { key: string | null; at: number }>()
+export async function zapServerKey(recipient: string): Promise<string | null> {
+  const c = zapKeys.get(recipient)
+  if (c && (c.key || Date.now() - c.at < 300_000)) return c.key
+  let key: string | null = null
+  try {
+    const lud16 = (await profiles([recipient]))[recipient]?.lud16
+    const m = lud16 && /^([a-z0-9._+-]+)@([a-z0-9.-]+\.[a-z]{2,})$/i.exec(lud16.trim())
+    if (m) {
+      const o = await (await fetch(`https://${m[2]}/.well-known/lnurlp/${m[1]}`)).json()
+      if (o?.allowsNostr && typeof o.nostrPubkey === 'string' && /^[0-9a-f]{64}$/i.test(o.nostrPubkey)) key = o.nostrPubkey.toLowerCase()
+    }
+  } catch {}
+  zapKeys.set(recipient, { key, at: Date.now() })
+  return key
+}
 
 function zapFrom(e: Event): ZapReceipt | null {
   if (e.kind !== KIND.ZAP_RECEIPT) return null
@@ -142,6 +161,7 @@ function zapFrom(e: Event): ZapReceipt | null {
     id: e.id, senderPubkey: req?.pubkey || tag(e, 'P'), amountSats: sats, comment: req?.content || '', createdAt: e.created_at,
     eventId: tag(e, 'e') || (req ? req.tags.find(t => t[0] === 'e')?.[1] : undefined),
     address: tag(e, 'a') || (req ? req.tags.find(t => t[0] === 'a')?.[1] : undefined),
+    recipient: tag(e, 'p') || undefined, signer: e.pubkey,
   }
 }
 
@@ -270,7 +290,8 @@ export async function activity(address: string, since: number, viewer?: string |
   const extra = ids.length ? await query(relays, [{ kinds: [KIND.REACTION, KIND.ZAP_RECEIPT], '#e': ids, since }], 4000) : []
   const all = [...evs, ...extra.filter(e => !evs.some(x => x.id === e.id))]
   const known = new Set(ids)
-  const zaps = all.map(zapFrom).filter((z): z is ZapReceipt => !!z && (z.address === address || (!!z.eventId && known.has(z.eventId)))).sort((a, b) => a.createdAt - b.createdAt)
+  const zaps = (await onlyGenuine(all.map(zapFrom).filter((z): z is ZapReceipt => !!z && (z.address === address || (!!z.eventId && known.has(z.eventId)))), zapServerKey))
+    .sort((a, b) => a.createdAt - b.createdAt)
   const seen = new Set<string>()
   const reactions = all.map(e => reactionFrom(e, address)).filter((r): r is Reaction => !!r)
     .map(r => (r.eventId && !known.has(r.eventId) ? { ...r, eventId: undefined } : r))

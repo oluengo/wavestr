@@ -46,7 +46,8 @@ class DesktopContainer {
         .build()
     val settings = SettingsRepository(FileStore(File(AppInfo.dataDir, "settings.properties")))
     val relays = RelayPool(http)
-    val nostr = NostrRepository(relays)
+    // Los recibos de zap solo cuentan si los firma el servidor Lightning de quien cobra (WAV-008).
+    val nostr = NostrRepository(relays, io.github.oluengo.wavestr.nostr.ZapClient(http)::payInfoOrNull)
     val liveStatus = io.github.oluengo.wavestr.nostr.LiveStatus(nostr)
     val radio = RadioBrowserClient(http, scope, "${AppInfo.name.replace(' ', '-')}/${AppInfo.version} (github.com/oluengo/wavestr)")
     val library = LibraryRepository(File(AppInfo.dataDir, "library.json"), scope)

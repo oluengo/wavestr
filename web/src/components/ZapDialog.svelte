@@ -43,7 +43,8 @@
       if (wallet) {
         if (sats > left) { error = t('zap_err_budget', left); return }
         const r = await nwcPay(wallet, inv)
-        if (r.ok) { app.addSpent(sats); done = sats; onzapped() } else error = t('zap_err_wallet') + ' (' + r.error + ')'
+        // Sin respuesta de la cartera puede haberse pagado igualmente: no invitar a repetir sin mirar (WAV-008).
+        if (r.ok) { app.addSpent(sats); done = sats; onzapped() } else error = r.error === 'timeout' ? t('zap_err_timeout') : t('zap_err_wallet') + ' (' + r.error + ')'
       } else if (window.webln) {
         try { await window.webln.enable(); await window.webln.sendPayment(inv); done = sats; onzapped() } catch { invoice = inv }
       } else invoice = inv

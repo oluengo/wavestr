@@ -30,6 +30,9 @@ class ZapClient(private val http: OkHttpClient) {
         runCatching { Lnurl.parsePayInfo(getJson(endpoint)) }.getOrNull() ?: throw ZapError.AddressUnreachable
     }
 
+    /** Como [payInfo], pero null si falla (para comprobar recibos de zap). */
+    suspend fun payInfoOrNull(lud16: String): Lnurl.PayInfo? = runCatching { payInfo(lud16) }.getOrNull()
+
     fun checkAmount(info: Lnurl.PayInfo, msats: Long) {
         if (msats < info.minMsat || msats > info.maxMsat) throw ZapError.AmountOutOfRange(info.minMsat / 1000, info.maxMsat / 1000)
     }
