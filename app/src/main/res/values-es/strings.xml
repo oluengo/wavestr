@@ -437,8 +437,8 @@
     <string name="reminder_remove">Quitar recordatorio</string>
     <string name="lead_minutes">%1$d min</string>
     <string name="lead_hours">%1$d h</string>
-    <string name="boost">Volumen</string>
-    <string name="boost_on">Volumen +%1$d dB</string>
+    <string name="boost">Refuerzo</string>
+    <string name="boost_on">Refuerzo +%1$d dB</string>
     <string name="boost_explain">Refuerzo para emisoras que suenan flojo. Se guarda para esta emisora.</string>
     <string name="boost_off">Normal</string>
     <string name="desk_fav_sync_done">Sincronizado %1$s</string>
@@ -591,7 +591,4 @@
     <string name="web_wallet_low_limit">Mejor créala en tu cartera con un límite de gasto bajo.</string>
     <!-- WAV-009: nombre accesible del control de volumen (web) -->
     <string name="web_volume">Volumen</string>
-    <!-- WAV-010: chip del reproductor web («Volumen» → «Refuerzo») -->
-    <string name="web_boost">Refuerzo</string>
-    <string name="web_boost_on">Refuerzo +%1$d dB</string>
 </resources>

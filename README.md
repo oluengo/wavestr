@@ -15,11 +15,12 @@
 
 **Wavestr** brings together radio stations from all over the world and live streams from the people you follow on Nostr, with the same favourites and the same player. For Android, in the browser (PWA) and, in beta, on desktop. Free, no ads. In Catalan, Spanish and English.
 
-## What's new in 0.17.0
+## What's new in 0.17.1
 
-- **Update inside the app (Android):** the new-version notice and "Check now" lead to "Update to X". Wavestr downloads the APK from GitHub, checks that its signature matches the installed app, and Android asks you to confirm — it never installs by itself. It works the same if you installed it from Zapstore or Obtainium.
-- **New permission:** "Install unknown apps", only asked for when you tap "Update". Notifications are now only asked for when you turn on the notice (or set a reminder).
-- If you have 0.16.x, update by hand this time. From 0.17.0 on, Wavestr updates from inside the app.
+- **Favourites on Nostr without losing anything:** Wavestr always downloads the copy on Nostr before uploading and combines the changes of both sides; something you delete doesn't come back.
+- **Security:** events from relays are checked (id and signature), zaps only count if they're signed by the Lightning server of whoever is paid, Android backups leave out the wallet and the remote signer, and the web has a Content Security Policy.
+- **Web:** opens without a connection without touching other apps on the same site, an option to remember the wallet only in this tab, accessibility fixes and design touches. "Volume" is now "Boost" everywhere.
+- From 0.17.0: Wavestr updates from inside the app on Android (it checks the signature, and Android always asks you to confirm).
 
 Earlier versions: [Changelog](CHANGELOG.md) · [Releases](https://github.com/oluengo/wavestr/releases)
 

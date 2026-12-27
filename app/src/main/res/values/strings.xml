@@ -438,8 +438,8 @@
     <string name="reminder_remove">Remove reminder</string>
     <string name="lead_minutes">%1$d min</string>
     <string name="lead_hours">%1$d h</string>
-    <string name="boost">Volume</string>
-    <string name="boost_on">Volume +%1$d dB</string>
+    <string name="boost">Boost</string>
+    <string name="boost_on">Boost +%1$d dB</string>
     <string name="boost_explain">Boost for stations that sound quiet. Saved for this station.</string>
     <string name="boost_off">Normal</string>
     <string name="desk_fav_sync_done">Synced %1$s</string>
@@ -592,7 +592,4 @@
     <string name="web_wallet_low_limit">Better to create it in your wallet with a low spending limit.</string>
     <!-- WAV-009: nombre accesible del control de volumen (web) -->
     <string name="web_volume">Volume</string>
-    <!-- WAV-010: chip del reproductor web («Volumen» → «Refuerzo») -->
-    <string name="web_boost">Boost</string>
-    <string name="web_boost_on">Boost +%1$d dB</string>
 </resources>

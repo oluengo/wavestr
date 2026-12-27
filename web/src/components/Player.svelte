@@ -125,7 +125,7 @@
         </Menu>
         {#if !showVideo}
           <Menu align="left">
-            {#snippet trigger(toggle)}<button class="chip" class:on={boost > 0} onclick={toggle}><Icon name="volume" size={16} />{boost ? t('web_boost_on', boost) : t('web_boost')}</button>{/snippet}
+            {#snippet trigger(toggle)}<button class="chip" class:on={boost > 0} onclick={toggle}><Icon name="volume" size={16} />{boost ? t('boost_on', boost) : t('boost')}</button>{/snippet}
             {#snippet children(close)}
               <div class="label">{t('boost_explain')}</div>
               {#each BOOST as b}<button class="item" class:bold={b === boost} onclick={() => { boost = b; player.setBoost(np.id, b); close() }}>{b ? `+${b} dB` : t('boost_off')}</button>{/each}
