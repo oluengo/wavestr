@@ -19,7 +19,7 @@ Online radio (PLS/M3U) and Nostr streams (formerly "live") in one app, for Andro
 | Quality | Always visible. Selectable when there are several variants. Auto mode by wifi/data |
 | Extras | Surprise button (favourites / worldwide), streamer profiles, station card, light/dark/auto theme |
 | Languages | Catalan, Spanish and English. By default, the device language; if it's none of the three, English. Selector in Settings |
-| Distribution | GitHub Releases + Obtainium + Zapstore. No Google Play or F-Droid for now. `beta` branch → separate "Wavestr Beta" app as in Usus |
+| Distribution | GitHub Releases + Obtainium + Zapstore. No Google Play or F-Droid for now. No test channel: everything goes through `main` (the old beta channel was retired on 28 Dec 2026) |
 | About | As in Usus: "Built with AI · tested by humans", MIT license and warranty, links to GitHub and support with Bitcoin and Lightning (tap to copy) |
 | Out | Top zappers |
 

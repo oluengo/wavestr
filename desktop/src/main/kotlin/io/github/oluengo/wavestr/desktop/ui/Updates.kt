@@ -55,7 +55,7 @@ fun UpdatesSection(c: DesktopContainer) {
         }
         Text(t("upd_privacy_note"), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
         HorizontalDivider(color = Rs.colors.line, modifier = Modifier.padding(vertical = 12.dp))
-        Text(t("upd_installed", m.currentVersion, t(if (AppInfo.beta) "upd_channel_beta" else "upd_channel_stable")))
+        Text(t("upd_installed", m.currentVersion, t("upd_channel_stable")))
         OutlinedButton(onClick = { scope.launch { m.checkNow() } }, enabled = !checking, modifier = Modifier.padding(top = 8.dp)) {
             Text(t(if (checking) "upd_checking" else "upd_check_now"))
         }
@@ -73,7 +73,7 @@ fun UpdatesSection(c: DesktopContainer) {
     Group {
         Text(t("upd_body"), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall)
         Row(
-            Modifier.fillMaxWidth().clickable { runCatching { uri.openUri(if (AppInfo.beta) "$RELEASES/tag/wavestr-beta" else "$RELEASES/latest") } }.padding(vertical = 8.dp),
+            Modifier.fillMaxWidth().clickable { runCatching { uri.openUri("$RELEASES/latest") } }.padding(vertical = 8.dp),
         ) {
             Text(t("upd_releases"), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text("↗", color = Rs.colors.muted)

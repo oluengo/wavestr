@@ -94,7 +94,7 @@ fun UpdatesSection(c: AppContainer) {
         Text(stringResource(R.string.upd_privacy_note), color = Rs.colors.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
         HorizontalDivider(color = Rs.colors.line, modifier = Modifier.padding(vertical = 12.dp))
         Text(
-            stringResource(R.string.upd_installed, m.currentVersion, stringResource(if (BuildConfig.BETA) R.string.upd_channel_beta else R.string.upd_channel_stable)),
+            stringResource(R.string.upd_installed, m.currentVersion, stringResource(R.string.upd_channel_stable)),
             style = MaterialTheme.typography.bodyMedium,
         )
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -133,8 +133,8 @@ fun UpdatesSection(c: AppContainer) {
         ) { openUrl(ctx, OBTAINIUM_URL) }
         HorizontalDivider(color = Rs.colors.line)
         LinkRow(Icons.Outlined.NewReleases, stringResource(R.string.upd_releases),
-            stringResource(if (BuildConfig.BETA) R.string.upd_releases_beta_sub else R.string.upd_releases_sub), "↗") {
-            openUrl(ctx, if (BuildConfig.BETA) "$REPO_URL/releases/tag/wavestr-beta" else "$REPO_URL/releases/latest")
+            stringResource(R.string.upd_releases_sub), "↗") {
+            openUrl(ctx, "$REPO_URL/releases/latest")
         }
         var fpOpen by remember { mutableStateOf(false) }
         Text(

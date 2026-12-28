@@ -6,7 +6,7 @@
 
 Signed APK published on GitHub Releases when tagging `v*`. Obtainium and Zapstore pick it up from there. No Google Play or F-Droid for now.
 
-Test version as in Usus: the `beta` branch publishes the "Wavestr Beta" pre-release (`io.github.oluengo.wavestr.beta`, `X.Y.Z-beta.N`), which lives alongside the regular one.
+No separate test channel. Until 28 Dec 2026 there was one, as in Usus: a `beta` branch with its own app and pre-release. It was retired that day, as in Usus and Tansu; everything goes through `main`.
 
 ## Reason
 

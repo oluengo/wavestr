@@ -1,7 +1,5 @@
 # Builds Wavestr: Android (APK) and desktop (Linux .deb and .tar.gz, Windows .msi).
 # - Push to main / pull request: tests, translations and APK in "Artifacts".
-# - Push to the beta branch: "Wavestr Beta", a separate app (io.github.oluengo.wavestr.beta) with its own data,
-#   version X.Y.Z-beta.N. Published as the "Wavestr Beta" pre-release (tag wavestr-beta, rebuilt on every push).
 # - Tag v* (e.g. v0.1.0, matching wavestrVersion in app/build.gradle.kts), or the "Publicar" workflow
 #   (publish.yml, which calls this one with release: true): Release with the signed APK and the desktop
 #   installers, notes from CHANGELOG.md. Obtainium and Zapstore pick it up from there.
@@ -11,7 +9,7 @@ name: Build
 
 on:
   push:
-    branches: [main, beta]
+    branches: [main]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -39,8 +37,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      WAVESTR_BETA: ${{ github.ref == 'refs/heads/beta' && '1' || '' }}
-      WAVESTR_BETA_N: ${{ github.run_number }}
       # Regular release: pushed v* tag or "Publish release" from Actions (on main).
       RELEASE: ${{ (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release && github.ref == 'refs/heads/main')) && 'true' || '' }}
     outputs:
@@ -73,12 +69,8 @@ jobs:
         id: v
         run: |
           v="$(sed -n 's/^val wavestrVersion = "\(.*\)"/\1/p' app/build.gradle.kts)"
-          if [ "$WAVESTR_BETA" = "1" ]; then
-            echo "version=$v-beta.$WAVESTR_BETA_N" >> "$GITHUB_OUTPUT"; echo "file=wavestr-beta" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=$v" >> "$GITHUB_OUTPUT"; echo "file=wavestr" >> "$GITHUB_OUTPUT"
-          fi
-          if [ "$WAVESTR_BETA" = "1" ]; then echo "tag=wavestr-beta" >> "$GITHUB_OUTPUT"; elif [ "$RELEASE" = "true" ]; then echo "tag=v$v" >> "$GITHUB_OUTPUT"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"; echo "file=wavestr" >> "$GITHUB_OUTPUT"
+          if [ "$RELEASE" = "true" ]; then echo "tag=v$v" >> "$GITHUB_OUTPUT"; fi
 
       - name: Check that the tag matches the version
         if: startsWith(github.ref, 'refs/tags/v')
@@ -217,9 +209,6 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
-    env:
-      WAVESTR_BETA: ${{ github.ref == 'refs/heads/beta' && '1' || '' }}
-      WAVESTR_BETA_N: ${{ github.run_number }}
     defaults:
       run:
         shell: bash
@@ -240,11 +229,7 @@ jobs:
         id: v
         run: |
           v="$(sed -n 's/^val wavestrVersion = "\(.*\)"/\1/p' app/build.gradle.kts)"
-          if [ "$WAVESTR_BETA" = "1" ]; then
-            echo "version=$v-beta.$WAVESTR_BETA_N" >> "$GITHUB_OUTPUT"; echo "file=wavestr-beta" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=$v" >> "$GITHUB_OUTPUT"; echo "file=wavestr" >> "$GITHUB_OUTPUT"
-          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"; echo "file=wavestr" >> "$GITHUB_OUTPUT"
 
       - name: Install VLC and xvfb
         if: runner.os == 'Linux'
@@ -285,9 +270,9 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-  # Publishes (beta or release) only if everything went well: tests, build, emulator startup and installers.
+  # Publishes the release only if everything went well: tests, build, emulator startup and installers.
   publish:
-    # Beta and stable: APK + desktop (Linux and Windows) if their builds succeeded.
+    # APK + desktop (Linux and Windows) if their builds succeeded.
     needs: [build, android-smoke, desktop]
     if: >-
       always() && needs.build.result == 'success' && needs.android-smoke.result == 'success' &&
@@ -314,25 +299,14 @@ jobs:
         run: |
           ls -la dist
           files="$(ls dist/*.apk) $(ls dist/*.deb dist/*.tar.gz dist/*.msi 2>/dev/null | tr '\n' ' ')"
-          if [ "$TAG" = "wavestr-beta" ]; then
-            # Beta: a single "Wavestr Beta" pre-release rebuilt on every push; it doesn't count as the latest version.
-            gh release delete wavestr-beta --cleanup-tag --yes || true
-            printf '%s\n\n%s\n' "**Test version** $VERSION · $(git log -1 --format=%s)" \
-              "Installs as a separate app, \"Wavestr Beta\", with its own data: it doesn't touch the regular Wavestr. It may have bugs." > notas.md
-            if ls dist/*.deb dist/*.msi > /dev/null 2>&1; then
-              printf '\n%s\n' "**Desktop (beta):** Linux \`.deb\` or \`.tar.gz\` and Windows \`.msi\`. Needs VLC installed." >> notas.md
-            fi
-            gh release create wavestr-beta $files --prerelease --target "$GITHUB_SHA" --title "Wavestr Beta $VERSION" --notes-file notas.md
+          awk -v v="$VERSION" '$0 ~ "^## \\[?" v "(\\]|[ ]|$)" {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notas.md
+          if ls dist/*.deb dist/*.msi > /dev/null 2>&1; then
+            printf '\n%s\n' "**Desktop:** Linux \`.deb\` or \`.tar.gz\` and Windows \`.msi\`. Needs VLC installed." >> notas.md
+          fi
+          printf '\n---\nCertificate fingerprint: `%s`\n' "$(sed 's/.*: //' dist/firma-sha256.txt)" >> notas.md
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" $files --clobber
+            gh release edit "$TAG" --title "Wavestr $VERSION" --notes-file notas.md
           else
-            awk -v v="$VERSION" '$0 ~ "^## \\[?" v "(\\]|[ ]|$)" {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notas.md
-            if ls dist/*.deb dist/*.msi > /dev/null 2>&1; then
-              printf '\n%s\n' "**Desktop:** Linux \`.deb\` or \`.tar.gz\` and Windows \`.msi\`. Needs VLC installed." >> notas.md
-            fi
-            printf '\n---\nCertificate fingerprint: `%s`\n' "$(sed 's/.*: //' dist/firma-sha256.txt)" >> notas.md
-            if gh release view "$TAG" > /dev/null 2>&1; then
-              gh release upload "$TAG" $files --clobber
-              gh release edit "$TAG" --title "Wavestr $VERSION" --notes-file notas.md
-            else
-              gh release create "$TAG" $files --target "$GITHUB_SHA" --title "Wavestr $VERSION" --notes-file notas.md --latest
-            fi
+            gh release create "$TAG" $files --target "$GITHUB_SHA" --title "Wavestr $VERSION" --notes-file notas.md --latest
           fi

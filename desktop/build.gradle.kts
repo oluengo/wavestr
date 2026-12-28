@@ -1,7 +1,6 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 // Wavestr para Linux y Windows (Compose Desktop). Usa la lógica de :core y los textos de la app Android.
-// Beta: WAVESTR_BETA=1 → «Wavestr Beta», con su propia carpeta de datos.
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.compose)
@@ -10,12 +9,9 @@ plugins {
 
 val wavestrVersion: String = Regex("val wavestrVersion = \"(.*)\"")
     .find(rootProject.file("app/build.gradle.kts").readText())!!.groupValues[1]
-val beta = System.getenv("WAVESTR_BETA") == "1"
-val betaN = (System.getenv("WAVESTR_BETA_N") ?: "0").toInt()
-val appName = if (beta) "Wavestr Beta" else "Wavestr"
-val shownVersion = if (beta) "$wavestrVersion-beta.$betaN" else wavestrVersion
-// Instaladores: solo números. En beta, el tercer número es el de la compilación para que cada una actualice a la anterior.
-val packageVersionNumber = wavestrVersion.split(".").let { (a, b, c) -> if (beta) "$a.$b.${betaN % 65535}" else "$a.$b.$c" }
+val appName = "Wavestr"
+val shownVersion = wavestrVersion
+val packageVersionNumber = wavestrVersion
 
 kotlin {
     jvmToolchain(17)
@@ -42,9 +38,9 @@ val syncI18n by tasks.registering(Sync::class) {
 }
 val buildInfo by tasks.registering {
     val out = layout.buildDirectory.file("generated/info/wavestr.properties")
-    inputs.property("v", shownVersion); inputs.property("beta", beta)
+    inputs.property("v", shownVersion)
     outputs.file(out)
-    doLast { out.get().asFile.apply { parentFile.mkdirs(); writeText("version=$shownVersion\nbeta=$beta\nname=$appName\n") } }
+    doLast { out.get().asFile.apply { parentFile.mkdirs(); writeText("version=$shownVersion\nname=$appName\n") } }
 }
 sourceSets["main"].resources.srcDir(layout.buildDirectory.dir("generated/i18n"))
 sourceSets["main"].resources.srcDir(layout.buildDirectory.dir("generated/info"))
@@ -56,14 +52,14 @@ compose.desktop {
         // Linux: WM_CLASS = nombre del .desktop que instala jpackage («paquete-Lanzador»), para el icono del panel.
         jvmArgs += listOf(
             "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED",
-            "-Dwavestr.wmclass=" + (if (beta) "wavestr-beta-Wavestr-Beta" else "wavestr-Wavestr"),
+            "-Dwavestr.wmclass=wavestr-Wavestr",
         )
         // Solo para la prueba de arranque en CI (WAVESTR_SMOKE=1 ./gradlew :desktop:run).
         if (System.getenv("WAVESTR_SMOKE") != null) jvmArgs += listOf("-Dwavestr.smoke=" + System.getenv("WAVESTR_SMOKE"), "-XX:ErrorFile=/tmp/wavestr_hs_err.log")
         System.getenv("WAVESTR_HLS_DEMUX")?.let { jvmArgs += "-Dwavestr.hlsdemux=$it" }
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi)
-            packageName = if (beta) "Wavestr-Beta" else "Wavestr"
+            packageName = "Wavestr"
             packageVersion = packageVersionNumber
             description = "Radio online y directos de Nostr"
             vendor = "oluengo"
@@ -71,7 +67,7 @@ compose.desktop {
             licenseFile.set(rootProject.file("LICENSE"))
             includeAllModules = true
             linux {
-                packageName = if (beta) "wavestr-beta" else "wavestr"
+                packageName = "wavestr"
                 iconFile.set(project.file("icons/wavestr.png"))
                 menuGroup = "AudioVideo"
                 appCategory = "AudioVideo"
@@ -84,8 +80,8 @@ compose.desktop {
                 dirChooser = true
                 shortcut = true
                 menu = true
-                // Fijo para que cada versión actualice a la anterior (distinto en la beta: se instalan juntas).
-                upgradeUuid = if (beta) "5c1f1f8e-3e0b-4a51-9a3e-2b6f6d0f9b21" else "a7c3d2e4-7f1b-4f3a-8d6e-0c9b5e2f4a17"
+                // Fijo para que cada versión actualice a la anterior.
+                upgradeUuid = "a7c3d2e4-7f1b-4f3a-8d6e-0c9b5e2f4a17"
             }
         }
     }

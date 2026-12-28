@@ -64,7 +64,7 @@ class DesktopContainer {
     val updates = io.github.oluengo.wavestr.update.UpdateManager(
         FileStore(File(AppInfo.dataDir, "updates.properties")),
         io.github.oluengo.wavestr.update.UpdateChecker(io.github.oluengo.wavestr.update.UpdateChecker.okHttp(http, "${AppInfo.name.replace(' ', '-')}/${AppInfo.version} (github.com/oluengo/wavestr)")),
-        AppInfo.version, AppInfo.beta,
+        AppInfo.version,
     )
     /** Enlace compartido pendiente de revisar (vista previa para importarlo). */
     val incomingShare = kotlinx.coroutines.flow.MutableStateFlow<io.github.oluengo.wavestr.data.Shared?>(null)
@@ -252,7 +252,7 @@ private suspend fun smokeUpdates(report: (String, String) -> Unit) {
     report("notice", "Escritorio paso: aviso de actualización")
     val mem = io.github.oluengo.wavestr.data.MemoryStore()
     var reply = io.github.oluengo.wavestr.update.HttpReply(200, """{"tag_name":"v99.0.0","html_url":"https://github.com/oluengo/wavestr/releases/tag/v99.0.0"}""")
-    val u = io.github.oluengo.wavestr.update.UpdateManager(mem, io.github.oluengo.wavestr.update.UpdateChecker({ reply }), "0.16.0", false)
+    val u = io.github.oluengo.wavestr.update.UpdateManager(mem, io.github.oluengo.wavestr.update.UpdateChecker({ reply }), "0.16.0")
     val problems = mutableListOf<String>()
     if (u.enabled.value) problems += "selector no empieza en No"
     if (!u.askPending.value) problems += "no hace la pregunta de la primera vez"

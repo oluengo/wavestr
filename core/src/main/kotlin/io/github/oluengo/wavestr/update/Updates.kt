@@ -44,7 +44,7 @@ object Versions {
         listOf(g[1].toInt(), g[2].toInt(), g[3].toInt(), g[4].toIntOrNull() ?: Int.MAX_VALUE)
     }
 
-    /** Primera versión que aparece en un texto (p. ej. «Wavestr Beta 0.16.0-beta.152»). */
+    /** Primera versión que aparece en un texto (p. ej. «Wavestr 0.17.1»). */
     fun find(text: String): String? = re.find(text)?.value?.removePrefix("v")
 
     fun compare(a: String, b: String): Int {
@@ -62,29 +62,25 @@ data class HttpReply(val code: Int, val body: String)
 typealias HttpGet = suspend (url: String) -> HttpReply
 
 /**
- * Pregunta a GitHub por la última versión del canal: la estable, la última release (`releases/latest`);
- * la beta, la pre-release fija `wavestr-beta`. Una sola petición, sin reintentos; no envía ningún dato
- * del usuario (solo la petición pública de la API).
+ * Pregunta a GitHub por la última versión publicada (`releases/latest`). Una sola petición, sin
+ * reintentos; no envía ningún dato del usuario (solo la petición pública de la API).
  */
 class UpdateChecker(private val http: HttpGet, private val repo: String = "oluengo/wavestr") {
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun check(current: String, beta: Boolean): CheckResult {
-        val url = "https://api.github.com/repos/$repo/releases/" + if (beta) "tags/wavestr-beta" else "latest"
+    suspend fun check(current: String): CheckResult {
+        val url = "https://api.github.com/repos/$repo/releases/latest"
         val reply = runCatching { http(url) }.getOrElse { return CheckResult.Offline }
-        // La beta puede no existir (se borra y se vuelve a crear en cada compilación): entonces, al día.
-        if (beta && reply.code == 404) return CheckResult.UpToDate(current)
         if (reply.code != 200) return CheckResult.Offline
         val o = runCatching { json.parseToJsonElement(reply.body) as JsonObject }.getOrNull() ?: return CheckResult.Offline
         val page = o["html_url"]?.jsonPrimitive?.content ?: "https://github.com/$repo/releases"
-        val latest = (if (beta) o["name"]?.jsonPrimitive?.content else o["tag_name"]?.jsonPrimitive?.content)
-            ?.let(Versions::find) ?: return CheckResult.Offline
+        val latest = o["tag_name"]?.jsonPrimitive?.content?.let(Versions::find) ?: return CheckResult.Offline
         if (Versions.compare(latest, current) <= 0) return CheckResult.UpToDate(current)
-        // El APK del canal: la beta descarga betas («wavestr-beta-….apk»); la estable, estables («wavestr-X.apk»).
+        // El APK de la release («wavestr-X.Y.Z.apk»), solo si está en las descargas de este repositorio.
         val apk = (o["assets"] as? JsonArray).orEmpty().map { it.jsonObject }.firstOrNull { a ->
             val name = a["name"]?.jsonPrimitive?.content.orEmpty()
             val link = a["browser_download_url"]?.jsonPrimitive?.content.orEmpty()
-            name.endsWith(".apk") && (if (beta) name.startsWith("wavestr-beta-") else name.startsWith("wavestr-") && !name.startsWith("wavestr-beta-")) &&
+            name.endsWith(".apk") && name.startsWith("wavestr-") &&
                 link.startsWith("https://github.com/$repo/releases/download/")
         }
         return CheckResult.NewVersion(
@@ -128,7 +124,6 @@ class UpdateManager(
     private val store: KeyValueStore,
     private val checker: UpdateChecker,
     val currentVersion: String,
-    val beta: Boolean,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private object K {
@@ -173,7 +168,7 @@ class UpdateManager(
     suspend fun checkNow(): CheckResult {
         _checking.value = true
         try {
-            val r = checker.check(currentVersion, beta)
+            val r = checker.check(currentVersion)
             _result.value = r
             return r
         } finally { _checking.value = false }
@@ -194,7 +189,7 @@ class UpdateManager(
     suspend fun autoCheck(): ReleaseInfo? {
         if (!isDue()) return null
         store.put(K.last, now().toString())
-        val r = runCatching { checker.check(currentVersion, beta) }.getOrNull() as? CheckResult.NewVersion ?: return null
+        val r = runCatching { checker.check(currentVersion) }.getOrNull() as? CheckResult.NewVersion ?: return null
         found = r.release
         if (store.get(K.notified) == r.release.version) return null
         store.put(K.notified, r.release.version)

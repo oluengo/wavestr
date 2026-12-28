@@ -46,7 +46,6 @@ class AppUpdates(private val app: Context, private val http: OkHttpClient, priva
         PrefsStore(app, "updates"),
         UpdateChecker(UpdateChecker.okHttp(http, USER_AGENT)),
         BuildConfig.VERSION_NAME.substringBefore("-debug"),
-        BuildConfig.BETA,
     )
     private val platform = AndroidInstall(app, http)
     val installer = SelfUpdater(platform)

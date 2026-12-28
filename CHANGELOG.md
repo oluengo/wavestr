@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- **The beta channel is retired.** There's no more test version: it stayed at 0.17.0 and will no longer tell you about new versions. If you have it, move your favourites to the regular Wavestr with Nostr (favourites on Nostr) or by exporting and importing them, and then uninstall it.
+
 ## [0.17.1]
 
 - **Web design:** the "LIVE" badge stays on one line with stronger contrast (4.5:1 or more in light and dark), and the player no longer repeats the title above and below. Streams without an image get a lower card in the colour of their initial, and the viewer count has a person icon. Countries show in your language ("Reino Unido", not "The United Kingdom Of Great Britain…"). The player's "Volume" chip is now "Boost" (also on Android and desktop). More space between the Settings title and the first card.

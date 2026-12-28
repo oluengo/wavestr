@@ -134,24 +134,19 @@ class SelfUpdateTest {
         assertEquals("delete", a.events.last())
     }
 
-    // El canal: la estable coge «wavestr-X.apk»; la beta, «wavestr-beta-….apk»; con su tamaño y SHA-256.
+    // El APK de la release («wavestr-X.apk»), con su tamaño y SHA-256.
     @Test fun channelApk() = runTest {
         val assets = """[
-            {"name":"wavestr-beta-0.17.0-beta.200.apk","size":4500000,"digest":"sha256:BBBB","browser_download_url":"https://github.com/oluengo/wavestr/releases/download/wavestr-beta/wavestr-beta-0.17.0-beta.200.apk"},
             {"name":"wavestr-0.17.0-linux-amd64.deb","size":1,"browser_download_url":"https://github.com/oluengo/wavestr/releases/download/v0.17.0/wavestr-0.17.0-linux-amd64.deb"},
             {"name":"wavestr-0.17.0.apk","size":4400000,"digest":"sha256:AAAA","browser_download_url":"https://github.com/oluengo/wavestr/releases/download/v0.17.0/wavestr-0.17.0.apk"}
         ]"""
         val stable = """{"tag_name":"v0.17.0","html_url":"https://github.com/oluengo/wavestr/releases/tag/v0.17.0","assets":$assets}"""
-        val r = (UpdateChecker({ HttpReply(200, stable) }).check("0.16.1", false) as CheckResult.NewVersion).release
+        val r = (UpdateChecker({ HttpReply(200, stable) }).check("0.16.1") as CheckResult.NewVersion).release
         assertEquals("https://github.com/oluengo/wavestr/releases/download/v0.17.0/wavestr-0.17.0.apk", r.apkUrl)
         assertEquals(4_400_000L, r.apkSize)
         assertEquals("aaaa", r.apkSha256)
-        val beta = """{"tag_name":"wavestr-beta","name":"Wavestr Beta 0.17.0-beta.200","html_url":"x","assets":$assets}"""
-        val b = (UpdateChecker({ HttpReply(200, beta) }).check("0.16.1-beta.152", true) as CheckResult.NewVersion).release
-        assertEquals("https://github.com/oluengo/wavestr/releases/download/wavestr-beta/wavestr-beta-0.17.0-beta.200.apk", b.apkUrl)
-        assertEquals("bbbb", b.apkSha256)
         // Un APK de otro sitio no vale.
         val foreign = """{"tag_name":"v0.17.0","html_url":"x","assets":[{"name":"wavestr-0.17.0.apk","browser_download_url":"https://evil.example/wavestr-0.17.0.apk"}]}"""
-        assertNull((UpdateChecker({ HttpReply(200, foreign) }).check("0.16.1", false) as CheckResult.NewVersion).release.apkUrl)
+        assertNull((UpdateChecker({ HttpReply(200, foreign) }).check("0.16.1") as CheckResult.NewVersion).release.apkUrl)
     }
 }

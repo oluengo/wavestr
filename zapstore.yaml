@@ -1,4 +1,4 @@
-# Zapstore (store on Nostr). Publishes the APK of each GitHub Release (tags vX.Y.Z, not the beta).
+# Zapstore (store on Nostr). Publishes the APK of each GitHub Release (tags vX.Y.Z).
 # Publish: `zsp publish` (check first with `zsp check`) with SIGN_WITH=bunker://… in the environment.
 # Never store the nsec key here or in the repository.
 # Icon, screenshots and release notes are URLs, so zsp works from any folder (after pushing to main).

@@ -1,9 +1,5 @@
-// Beta (WAVESTR_BETA=1, rama beta en CI): otra app, «Wavestr Beta» (io.github.oluengo.wavestr.beta),
-// versión X.Y.Z-beta.N y código versionCode·1000 + N. Se instala junto a la normal, con sus propios datos.
 val wavestrVersion = "0.17.1"
 val wavestrCode = 21
-val beta = System.getenv("WAVESTR_BETA") == "1"
-val betaN = (System.getenv("WAVESTR_BETA_N") ?: "0").toInt()
 
 plugins {
     alias(libs.plugins.android.application)
@@ -16,13 +12,12 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = if (beta) "io.github.oluengo.wavestr.beta" else "io.github.oluengo.wavestr"
+        applicationId = "io.github.oluengo.wavestr"
         minSdk = 26
         targetSdk = 35
-        versionCode = if (beta) wavestrCode * 1000 + (betaN % 1000) else wavestrCode
-        versionName = if (beta) "$wavestrVersion-beta.$betaN" else wavestrVersion
-        resValue("string", "app_name", if (beta) "Wavestr Beta" else "Wavestr")
-        buildConfigField("boolean", "BETA", beta.toString())
+        versionCode = wavestrCode
+        versionName = wavestrVersion
+        resValue("string", "app_name", "Wavestr")
         // Solo nuestros tres idiomas: evita que las librerías añadan otros al APK.
         resourceConfigurations += listOf("en", "es", "ca")
     }

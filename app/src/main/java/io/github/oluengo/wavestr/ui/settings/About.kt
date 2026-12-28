@@ -67,7 +67,7 @@ private val DONATIONS = listOf(
 )
 
 /** Texto legal válido: el original en inglés (igual que LICENSE). */
-/** Huella SHA-256 del certificado con el que se firman las versiones publicadas (beta y normal). */
+/** Huella SHA-256 del certificado con el que se firman las versiones publicadas. */
 const val SIGN_FP = "06:23:37:6B:0C:75:09:50:D7:E5:F1:4E:ED:06:C3:B3:C4:86:8B:B2:64:8B:8F:34:34:76:E2:DE:90:70:0F:89"
 
 private const val MIT_TEXT = """MIT License
@@ -80,7 +80,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."""
 
-val versionLabel: String get() = BuildConfig.VERSION_NAME.substringBefore("-beta") + if (BuildConfig.BETA) " beta" else ""
+val versionLabel: String get() = BuildConfig.VERSION_NAME
 
 /** Datos técnicos para los avisos de fallo (nunca incluye datos personales ni la npub). */
 fun techInfo(): String =

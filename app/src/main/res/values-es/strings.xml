@@ -100,7 +100,7 @@
     <string name="issue_expected">Qué esperabas</string>
     <string name="issue_what_you_want">Qué te gustaría</string>
     <string name="issue_what_for">Para qué lo usarías</string>
-    <string name="about_fingerprint">Certificado de firma del APK (SHA-256). Las versiones y betas de GitHub, Obtainium y Zapstore deben coincidir:</string>
+    <string name="about_fingerprint">Certificado de firma del APK (SHA-256). Las versiones de GitHub, Obtainium y Zapstore deben coincidir:</string>
 
     <!-- Perfil propio, radio online y favoritos -->
     <string name="clear">Borrar</string>
@@ -515,7 +515,6 @@
     <string name="upd_copy_link">Copiar enlace</string>
     <string name="upd_releases">Ver versiones</string>
     <string name="upd_releases_sub">La última versión en GitHub, con sus novedades y el APK.</string>
-    <string name="upd_releases_beta_sub">La versión previa Wavestr Beta en GitHub (en Obtainium, activa «incluir versiones previas»).</string>
     <string name="upd_check_apk">Comprobar que el APK es original</string>
     <string name="fav_none_title">Aún no tienes favoritos</string>
     <string name="share_stream_intro">descubriendo un nuevo #stream en #nostr con #wavestr</string>
@@ -531,7 +530,6 @@
     <string name="upd_privacy_note">Con el aviso activado, Wavestr se conecta a GitHub (api.github.com) para ver si hay versión nueva. No envía ningún dato tuyo.</string>
     <string name="upd_installed">Versión instalada: %1$s · canal %2$s</string>
     <string name="upd_channel_stable">estable</string>
-    <string name="upd_channel_beta">beta</string>
     <string name="upd_check_now">Buscar ahora</string>
     <string name="upd_checking">Buscando…</string>
     <string name="upd_result_new">Hay una versión nueva: %s</string>

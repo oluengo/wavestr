@@ -10,14 +10,13 @@ object AppInfo {
         AppInfo::class.java.getResourceAsStream("/wavestr.properties")?.use { load(it) }
     }
     val version: String = props.getProperty("version", "dev")
-    val beta: Boolean = props.getProperty("beta", "false").toBoolean()
     val name: String = props.getProperty("name", "Wavestr")
     val isWindows = System.getProperty("os.name").orEmpty().startsWith("Windows", ignoreCase = true)
 
     /** Carpeta de datos: %APPDATA%\Wavestr en Windows, ~/.config/wavestr en Linux (XDG). */
     val dataDir: File by lazy {
-        val folder = if (beta) "wavestr-beta" else "wavestr"
-        val base = if (isWindows) System.getenv("APPDATA")?.let(::File)?.let { File(it, if (beta) "Wavestr Beta" else "Wavestr") }
+        val folder = "wavestr"
+        val base = if (isWindows) System.getenv("APPDATA")?.let(::File)?.let { File(it, "Wavestr") }
         else (System.getenv("XDG_CONFIG_HOME")?.let(::File) ?: File(System.getProperty("user.home"), ".config")).let { File(it, folder) }
         (base ?: File(System.getProperty("user.home"), ".$folder")).apply { mkdirs() }
     }

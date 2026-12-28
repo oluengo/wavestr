@@ -42,8 +42,7 @@ Earlier versions: [Changelog](CHANGELOG.md) · [Releases](https://github.com/olu
 |---|---|
 | **Android** | From [Zapstore](https://zapstore.dev/apps/io.github.oluengo.wavestr), the Nostr app store; or add `https://github.com/oluengo/wavestr` to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates from GitHub; or the APK from the [latest release](https://github.com/oluengo/wavestr/releases/latest). |
 | **Web and PWA** | Open <https://oluengo.github.io/wavestr/app/> and, if you like, install it from the browser. Sign in with a NIP-07 extension, a bunker or your npub; zaps with NWC, WebLN or QR. |
-| **Desktop (Linux and Windows)** | In beta: `.deb`, `.tar.gz` and `.msi` in [Wavestr Beta](https://github.com/oluengo/wavestr/releases/tag/wavestr-beta). Needs [VLC](https://www.videolan.org/vlc/). |
-| **Beta** | The [Wavestr Beta](https://github.com/oluengo/wavestr/releases/tag/wavestr-beta) pre-release (in Obtainium, “include pre-releases”). Installs separately, as Wavestr Beta, with its own data. |
+| **Desktop (Linux and Windows)** | In beta: `.deb`, `.tar.gz` and `.msi` in the [latest release](https://github.com/oluengo/wavestr/releases/latest). Needs [VLC](https://www.videolan.org/vlc/). |
 
 APK certificate SHA-256 fingerprint (also in Settings → About): `06:23:37:6B:0C:75:09:50:D7:E5:F1:4E:ED:06:C3:B3:C4:86:8B:B2:64:8B:8F:34:34:76:E2:DE:90:70:0F:89`
 
